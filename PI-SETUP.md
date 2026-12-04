@@ -98,9 +98,27 @@ mpv --version
 
 Chromium opens **https://home-prayer-times-display.vercel.app** full-screen on desktop login. Keep Wi‑Fi on.
 
-Paths below use `/home/pi`. If your username is different, replace `/home/pi` everywhere (`echo $HOME`).
+Paths below use `/home/pi`. If your username is different, replace `/home/pi` everywhere with the path from B1.
 
-### B1. Create a start script
+### B1. Confirm user and home path
+
+Run these and check the output matches what you’ll type next:
+
+```bash
+whoami
+echo $HOME
+```
+
+Example for user `pi`:
+
+```text
+pi
+/home/pi
+```
+
+If you see something else (e.g. `akhtar` / `/home/akhtar`), use that path instead of `/home/pi` in every command and in the script below.
+
+### B2. Create a start script
 
 ```bash
 mkdir -p /home/pi/bin
@@ -143,7 +161,7 @@ done
 chmod +x /home/pi/bin/prayer-kiosk.sh
 ```
 
-### B2. Autostart on desktop login
+### B3. Autostart on desktop login
 
 ```bash
 mkdir -p /home/pi/.config/autostart
@@ -162,7 +180,7 @@ Terminal=false
 X-GNOME-Autostart-enabled=true
 ```
 
-### B3. labwc autostart (Bookworm / Trixie)
+### B4. labwc autostart (Bookworm / Trixie)
 
 ```bash
 mkdir -p /home/pi/.config/labwc
@@ -181,7 +199,7 @@ Then reboot:
 sudo reboot
 ```
 
-### B4. Configure Settings once
+### B5. Configure Settings once
 
 Open the kiosk, hold top-left → Settings → set that house’s location → Save. Settings are stored in `/home/pi/.config/prayer-times-kiosk-online/chromium`.
 
