@@ -148,31 +148,9 @@ Deploy with Vercel; the SPA will serve correctly.
 
 ## Raspberry Pi setup (display + adhan)
 
-**Full step-by-step for Pi 4 (online kiosk + [Zamy97/adhan](https://github.com/Zamy97/adhan)):** see **[PI-SETUP.md](./PI-SETUP.md)**.
+**Full step-by-step for Pi 4 (Chromium kiosk → Vercel + [Zamy97/adhan](https://github.com/Zamy97/adhan)):** see **[PI-SETUP.md](./PI-SETUP.md)**.
 
-That guide covers flashing Raspberry Pi OS, auto-login, the hosted Chromium kiosk, adhan cron, and a per-house checklist.
-
-### Quick online kiosk
-
-1. Install **Raspberry Pi OS with Desktop**, enable desktop auto-login, keep Wi‑Fi on.
-2. On the Pi:
-
-```bash
-cd ~
-git clone https://github.com/Zamy97/home_prayer_times_display.git
-cd ~/home_prayer_times_display
-chmod +x scripts/pi-kiosk/*.sh
-./scripts/pi-kiosk/install-online.sh
-sudo reboot
-```
-
-Chromium opens [home-prayer-times-display.vercel.app](https://home-prayer-times-display.vercel.app) full-screen. Autostart uses **absolute** `/home/...` paths (literal `$HOME` in `.desktop` / labwc often fails after reboot). Hold top-left → Settings once for that house.
-
-To remove autostart:
-
-```bash
-./scripts/pi-kiosk/uninstall.sh
-```
+No need to clone this repo on the Pi. Part B writes a small `~/bin/prayer-kiosk.sh` that opens [home-prayer-times-display.vercel.app](https://home-prayer-times-display.vercel.app) in Chromium kiosk mode, with absolute `/home/...` paths in `.desktop` + labwc autostart.
 
 ---
 
