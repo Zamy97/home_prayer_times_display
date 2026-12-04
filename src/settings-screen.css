@@ -146,7 +146,7 @@ app-settings .fields {
   display: flex;
   flex-direction: column;
   gap: var(--settings-gap);
-  flex: 1;
+  flex: 0 0 auto;
   min-height: 0;
   justify-content: flex-start;
   padding: var(--settings-card-pad);
@@ -157,12 +157,12 @@ app-settings .fields {
 
 app-settings .displayGroups {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-auto-rows: minmax(min-content, 1fr);
+  grid-template-columns: 1fr;
+  grid-auto-rows: auto;
   gap: clamp(10px, 1.5vh, 16px);
-  flex: 1;
+  flex: 0 0 auto;
   min-height: 0;
-  align-content: stretch;
+  align-content: start;
 }
 
 app-settings .displayGroup {
@@ -175,7 +175,7 @@ app-settings .displayGroup {
   display: flex;
   flex-direction: column;
   gap: clamp(10px, 1.2vh, 16px);
-  justify-content: center;
+  justify-content: flex-start;
 }
 
 app-settings .displayGroupTitle {
@@ -189,40 +189,37 @@ app-settings .displayGroupTitle {
 
 app-settings .displayGrid {
   display: grid;
-  gap: clamp(8px, 1.2vh, 14px) clamp(8px, 1vw, 14px);
+  gap: clamp(8px, 1.2vh, 14px);
   align-content: start;
-  flex: 1;
 }
 
-app-settings .displayGrid--2 {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-app-settings .displayGrid--3 {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+/* Always stack — panel columns are too narrow for side-by-side selects. */
+app-settings .displayGrid--2,
+app-settings .displayGrid--3,
+app-settings .coordRow {
+  grid-template-columns: 1fr;
 }
 
 app-settings .displayGroup--look {
-  grid-column: 1 / -1;
+  grid-column: auto;
 }
 
 app-settings .lookRows {
   display: flex;
   flex-direction: column;
-  gap: clamp(8px, 1.1vh, 14px);
-  flex: 1;
+  gap: clamp(10px, 1.4vh, 16px);
 }
 
 app-settings .lookRow {
   display: grid;
-  grid-template-columns: clamp(48px, 4vw, 64px) repeat(2, minmax(0, 1fr));
-  gap: clamp(8px, 1.1vh, 12px) clamp(8px, 1vw, 14px);
-  align-items: end;
+  grid-template-columns: 1fr;
+  gap: clamp(8px, 1.1vh, 12px);
+  align-items: stretch;
 }
 
 app-settings .displayGroup--full .lookRow--with-hourly,
 app-settings .displayGroup--simple .lookRow--with-hourly {
-  grid-template-columns: clamp(48px, 4vw, 64px) repeat(3, minmax(0, 1fr));
+  grid-template-columns: 1fr;
 }
 
 app-settings .lookRowLabel {
@@ -231,23 +228,19 @@ app-settings .lookRowLabel {
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--muted);
-  padding-bottom: clamp(6px, 0.8vh, 10px);
+  padding-bottom: 0;
 }
 
 app-settings .displayGroup--sizes {
-  grid-column: 1 / -1;
+  grid-column: auto;
 }
 
-app-settings .sizingBtnRow--2 {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
+app-settings .sizingBtnRow--2,
 app-settings .sizingBtnRow {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(10px, 1.2vw, 16px);
-  flex: 1;
-  align-content: center;
+  grid-template-columns: 1fr;
+  gap: clamp(10px, 1.2vh, 14px);
+  align-content: start;
 }
 
 app-settings .sizingBtn {
@@ -548,7 +541,7 @@ app-settings .shiftSlider {
 
 app-settings .coordRow {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: var(--settings-gap);
 }
 
@@ -601,9 +594,13 @@ app-settings .input--readonly:disabled {
 
 app-settings .geoRow {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: stretch;
   gap: 8px;
-  flex-wrap: wrap;
+}
+
+app-settings .geoRow .btn {
+  width: 100%;
 }
 
 app-settings .geoError {
