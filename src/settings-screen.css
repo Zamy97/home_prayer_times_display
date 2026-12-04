@@ -519,8 +519,12 @@ app-settings .shiftSlider {
 
 app-settings .coordRow {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 8px;
+}
+
+app-settings .geoRow .btn {
+  width: 100%;
 }
 
 app-settings .field {

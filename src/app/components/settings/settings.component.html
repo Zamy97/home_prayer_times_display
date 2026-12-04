@@ -17,37 +17,35 @@
         Location
       </h2>
       <div class="fields">
-        <div class="displayGrid displayGrid--2">
-          <label class="field">
-            <span class="label">Location state</span>
-            <select
-              class="input"
-              [(ngModel)]="locationState"
-              name="locationState"
-              title="Pick a state first so the city list stays short."
-              (ngModelChange)="onLocationStateChange()"
-            >
-              <option value="" disabled>Select state</option>
-              <option *ngFor="let state of locationStates" [ngValue]="state">{{ state }}</option>
-            </select>
-          </label>
-          <label class="field">
-            <span class="label">Location city</span>
-            <select
-              class="input"
-              [ngModel]="selectedCityId"
-              (ngModelChange)="selectedCityId = $event; onCityChange()"
-              name="city"
-              title="Then pick a city to use its coordinates for calculated prayer times."
-              [disabled]="!locationState"
-            >
-              <option [ngValue]="otherCityId">{{ locationState ? 'Other (enter coordinates below)' : 'Pick a state first' }}</option>
-              @for (city of locationCities; track city.id) {
-                <option [ngValue]="city.id">{{ city.cityName }}</option>
-              }
-            </select>
-          </label>
-        </div>
+        <label class="field">
+          <span class="label">Location state</span>
+          <select
+            class="input"
+            [(ngModel)]="locationState"
+            name="locationState"
+            title="Pick a state first so the city list stays short."
+            (ngModelChange)="onLocationStateChange()"
+          >
+            <option value="" disabled>Select state</option>
+            <option *ngFor="let state of locationStates" [ngValue]="state">{{ state }}</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="label">Location city</span>
+          <select
+            class="input"
+            [ngModel]="selectedCityId"
+            (ngModelChange)="selectedCityId = $event; onCityChange()"
+            name="city"
+            title="Then pick a city to use its coordinates for calculated prayer times."
+            [disabled]="!locationState"
+          >
+            <option [ngValue]="otherCityId">{{ locationState ? 'Other (enter coordinates below)' : 'Pick a state first' }}</option>
+            @for (city of locationCities; track city.id) {
+              <option [ngValue]="city.id">{{ city.cityName }}</option>
+            }
+          </select>
+        </label>
 
         @if (selectedCityId === otherCityId) {
           <div class="coordRow">
