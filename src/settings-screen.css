@@ -214,22 +214,19 @@ app-settings .displayGroup--sizes {
   grid-column: 1 / -1;
 }
 
-app-settings .sizingBtnRow--2 {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
+app-settings .sizingBtnRow--2,
 app-settings .sizingBtnRow {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: 1fr;
+  gap: 10px;
 }
 
 app-settings .sizingBtn {
   width: 100%;
   justify-content: center;
-  font-size: 0.9rem;
-  padding: 11px 12px;
-  min-height: 44px;
+  font-size: 1.05rem;
+  padding: 14px 16px;
+  min-height: 52px;
 }
 
 app-settings .page--sizing .main,
