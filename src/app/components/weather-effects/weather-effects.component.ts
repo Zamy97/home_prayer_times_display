@@ -44,16 +44,17 @@ type CloudPuff = {
 
 function snowFlakes(count: number): SnowFlake[] {
   return Array.from({ length: count }, (_, i) => {
-    const size = 0.28 + Math.random() * 0.55;
-    const duration = 18 + Math.random() * 20 * (1.15 - size);
+    const size = 0.38 + Math.random() * 0.65;
+    const duration = 14 + Math.random() * 16 * (1.15 - size);
     return {
       i,
-      left: Math.random() * 110 - 8,
+      // Spread across the full board so flakes aren’t clustered.
+      left: (i / count) * 108 - 4 + (Math.random() * 6 - 3),
       size,
       delay: -Math.random() * duration,
       duration,
       jiggleDelay: -Math.random() * 14,
-      jiggleDuration: 10 + Math.random() * 12,
+      jiggleDuration: 9 + Math.random() * 11,
       image: 1 + Math.floor(Math.random() * 3),
     };
   });
@@ -74,34 +75,34 @@ function piece(
 function cloudPieces(style: number): CloudPiece[] {
   const flip = Math.random() < 0.5 ? -1 : 1;
   if (style === 0) {
-    const size = 0.34 + Math.random() * 0.22;
-    return [piece(0, 0, flip * size, size * 0.9, 0.28 + Math.random() * 0.14)];
+    const size = 0.42 + Math.random() * 0.28;
+    return [piece(0, 0, flip * size, size * 0.9, 0.42 + Math.random() * 0.18)];
   }
   if (style === 1) {
-    const size = 0.55 + Math.random() * 0.18;
+    const size = 0.62 + Math.random() * 0.22;
     return [
-      piece(0, 16, flip * size, size * 0.86, 0.34),
-      piece(78, 0, -flip * size * 0.72, size * 0.78, 0.28),
+      piece(0, 16, flip * size, size * 0.86, 0.5),
+      piece(78, 0, -flip * size * 0.72, size * 0.78, 0.42),
     ];
   }
   if (style === 2) {
-    const size = 0.7 + Math.random() * 0.22;
+    const size = 0.78 + Math.random() * 0.26;
     return [
-      piece(8, 34, flip * size, size * 0.92, 0.36),
-      piece(34, 0, -flip * size * 0.58, size * 0.66, 0.28),
+      piece(8, 34, flip * size, size * 0.92, 0.52),
+      piece(34, 0, -flip * size * 0.58, size * 0.66, 0.4),
     ];
   }
-  const size = 0.9 + Math.random() * 0.3;
-  return [piece(0, 0, flip * size, size * 0.4, 0.18 + Math.random() * 0.1, 0.8, true)];
+  const size = 1 + Math.random() * 0.35;
+  return [piece(0, 0, flip * size, size * 0.4, 0.28 + Math.random() * 0.12, 0.7, true)];
 }
 
 function cloudPuffs(count: number): CloudPuff[] {
   return Array.from({ length: count }, (_, i) => {
     const style = i % 4;
-    const duration = style === 0 ? 28 + Math.random() * 14 : 42 + Math.random() * 20;
+    const duration = style === 0 ? 24 + Math.random() * 12 : 36 + Math.random() * 18;
     return {
       i,
-      top: 4 + Math.random() * 48,
+      top: 2 + Math.random() * 58,
       delay: -Math.random() * duration,
       duration,
       pieces: cloudPieces(style),
@@ -111,14 +112,15 @@ function cloudPuffs(count: number): CloudPuff[] {
 
 function rainDrops(count: number): RainDrop[] {
   return Array.from({ length: count }, (_, i) => {
-    const slant = -8 - Math.random() * 10;
+    const slant = -8 - Math.random() * 12;
     return {
       i,
-      left: Math.random() * 100,
-      height: 18 + Math.random() * 42,
-      opacity: 0.14 + Math.random() * 0.28,
-      delay: -Math.random() * 2.2,
-      duration: 0.75 + Math.random() * 0.9,
+      // Even columns across the whole display, with a little jitter.
+      left: (i / count) * 100 + (Math.random() * 2.4 - 1.2),
+      height: 26 + Math.random() * 56,
+      opacity: 0.32 + Math.random() * 0.4,
+      delay: -Math.random() * 2.4,
+      duration: 0.55 + Math.random() * 0.75,
       drift: Math.tan((slant * Math.PI) / 180) * 720,
       slant,
     };
@@ -126,8 +128,8 @@ function rainDrops(count: number): RainDrop[] {
 }
 
 /**
- * Soft full-screen weather overlay (rain / snow / clouds / sun / storm).
- * Kept sparse and low-opacity so prayer text stays readable.
+ * Full-screen weather overlay (rain / snow / clouds / sun / storm).
+ * Noticeable across the board, but still light enough to read prayer times.
  */
 @Component({
   selector: 'app-weather-effects',
@@ -210,8 +212,8 @@ function rainDrops(count: number): RainDrop[] {
 })
 export class WeatherEffectsComponent {
   @Input() effect: WeatherEffect = 'none';
-  /** Fewer particles than the house board so the prayer grid stays clear. */
-  readonly drops = rainDrops(18);
-  readonly flakes = snowFlakes(16);
-  readonly clouds = cloudPuffs(4);
+  /** Enough coverage to notice across the whole display without hiding times. */
+  readonly drops = rainDrops(36);
+  readonly flakes = snowFlakes(30);
+  readonly clouds = cloudPuffs(6);
 }

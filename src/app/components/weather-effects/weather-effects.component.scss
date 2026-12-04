@@ -12,21 +12,21 @@
   pointer-events: none;
 }
 
-/* Soft corner sunshine — stays out of the way of the board text. */
+/* Soft corner sunshine — brighter than before, still clear of center text. */
 .sun-glow {
   position: absolute;
-  top: -8%;
-  right: -4%;
-  width: min(42vw, 420px);
-  height: min(42vw, 420px);
+  top: -10%;
+  right: -6%;
+  width: min(48vw, 520px);
+  height: min(48vw, 520px);
   border-radius: 50%;
   background: radial-gradient(
     circle at 55% 45%,
-    rgba(255, 220, 120, 0.28) 0%,
-    rgba(255, 200, 90, 0.12) 38%,
-    rgba(255, 200, 90, 0) 72%
+    rgba(255, 220, 110, 0.42) 0%,
+    rgba(255, 200, 80, 0.2) 36%,
+    rgba(255, 200, 80, 0) 72%
   );
-  animation: sun-breathe 9s ease-in-out infinite;
+  animation: sun-breathe 8s ease-in-out infinite;
 }
 
 .cloud-base {
@@ -42,18 +42,18 @@
   position: absolute;
   left: calc(var(--x) * 1px);
   top: calc(var(--y) * 1px);
-  width: 175px;
-  height: 120px;
+  width: 190px;
+  height: 130px;
   background: url('/assets/weather-icons/cloudy.png') center / contain no-repeat;
   opacity: var(--o);
   transform: scale(var(--sx), var(--sy));
   transform-origin: center center;
-  filter: blur(calc(var(--blur) * 1px)) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.12));
+  filter: blur(calc(var(--blur) * 1px)) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.16));
 }
 
 .cloud.sheet {
-  width: 240px;
-  height: 86px;
+  width: 260px;
+  height: 92px;
   background-image: url('/assets/weather-icons/fog.png');
 }
 
@@ -62,19 +62,19 @@
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(180, 200, 220, 0.06),
+    rgba(160, 185, 210, 0.1),
     transparent 42%,
-    rgba(120, 140, 160, 0.04)
+    rgba(110, 130, 150, 0.07)
   );
 }
 
 .drop {
   position: absolute;
-  top: -18%;
+  top: -22%;
   left: calc(var(--left) * 1%);
-  width: 1.5px;
+  width: 2.25px;
   height: calc(var(--h) * 1px);
-  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(200, 220, 245, 0.65));
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(190, 215, 245, 0.92));
   border-radius: 2px;
   opacity: var(--o);
   animation-name: fall;
@@ -95,7 +95,7 @@
 
 .jiggle {
   display: block;
-  opacity: calc(var(--size) * 0.75);
+  opacity: calc(var(--size) * 0.95);
   animation: flake-jiggle linear infinite;
   animation-delay: var(--jdelay);
   animation-duration: var(--jdur);
@@ -103,8 +103,8 @@
 
 .crystal {
   display: block;
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
   background-repeat: no-repeat;
   background-position: center;
   background-size: contain;
@@ -122,12 +122,12 @@
 
 .bolt-1 {
   background-image: url('/assets/weather-effects/lightning1.png');
-  animation: bolt-1 18s linear infinite;
+  animation: bolt-1 16s linear infinite;
 }
 
 .bolt-2 {
   background-image: url('/assets/weather-effects/lightning2.png');
-  animation: bolt-2 18s linear infinite;
+  animation: bolt-2 16s linear infinite;
 }
 
 @keyframes bolt-1 {
@@ -138,7 +138,7 @@
     opacity: 0;
   }
   50% {
-    opacity: 0.35;
+    opacity: 0.55;
   }
 }
 
@@ -153,30 +153,30 @@
   }
   20%,
   60% {
-    opacity: 0.3;
+    opacity: 0.48;
   }
 }
 
 .fx[data-effect='storm'] .drop {
-  animation-duration: calc(var(--dur) * 0.7);
-  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(220, 236, 255, 0.75));
+  animation-duration: calc(var(--dur) * 0.62);
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(225, 240, 255, 0.98));
 }
 
 @keyframes sun-breathe {
   0%,
   100% {
-    opacity: 0.7;
+    opacity: 0.75;
     transform: scale(1);
   }
   50% {
     opacity: 1;
-    transform: scale(1.04);
+    transform: scale(1.06);
   }
 }
 
 @keyframes drift-cloud {
   from {
-    transform: translateX(-480px);
+    transform: translateX(-520px);
   }
   to {
     transform: translateX(110vw);
@@ -188,7 +188,7 @@
     transform: translate3d(0, 0, 0) rotate(var(--slant));
   }
   to {
-    transform: translate3d(var(--drift), 125vh, 0) rotate(var(--slant));
+    transform: translate3d(var(--drift), 130vh, 0) rotate(var(--slant));
   }
 }
 
@@ -206,10 +206,10 @@
     transform: translateX(0) scale(var(--size));
   }
   20% {
-    transform: translateX(6vw) scale(var(--size));
+    transform: translateX(7vw) scale(var(--size));
   }
   50% {
-    transform: translateX(9vw) scale(var(--size));
+    transform: translateX(10vw) scale(var(--size));
   }
   80% {
     transform: translateX(-1vw) scale(var(--size));
