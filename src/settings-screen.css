@@ -8,17 +8,17 @@ app-settings {
   --panel: #e4e1df;
   --text: #1a2832;
   --muted: #5c6670;
-  --radius-sm: 10px;
-  /* Grow with monitor / TV size so settings stay readable on kiosks. */
-  --settings-label: clamp(0.95rem, 1.35vw, 1.28rem);
-  --settings-input: clamp(1.05rem, 1.55vw, 1.4rem);
-  --settings-title: clamp(0.85rem, 1.2vw, 1.15rem);
-  --settings-group-title: clamp(0.8rem, 1.05vw, 1.05rem);
-  --settings-gap: clamp(12px, 1.8vh, 22px);
-  --settings-pad: clamp(12px, 1.8vh, 22px);
-  --settings-input-pad-y: clamp(11px, 1.35vh, 16px);
-  --settings-input-min-h: clamp(48px, 5.8vh, 66px);
-  --settings-card-pad: clamp(14px, 1.8vh, 22px) clamp(14px, 1.4vw, 20px);
+  --radius-sm: 8px;
+  /* Compact enough to fit one screen; still scales a bit on large monitors. */
+  --settings-label: clamp(0.78rem, 1vw, 0.95rem);
+  --settings-input: clamp(0.84rem, 1.1vw, 1.05rem);
+  --settings-title: clamp(0.72rem, 0.95vw, 0.9rem);
+  --settings-group-title: clamp(0.68rem, 0.85vw, 0.82rem);
+  --settings-gap: clamp(6px, 1vh, 12px);
+  --settings-pad: clamp(8px, 1.1vh, 14px);
+  --settings-input-pad-y: clamp(6px, 0.9vh, 10px);
+  --settings-input-min-h: clamp(36px, 4.2vh, 46px);
+  --settings-card-pad: clamp(8px, 1.1vh, 12px) clamp(10px, 1.1vw, 14px);
 
   display: block;
   height: 100dvh;
@@ -41,7 +41,7 @@ app-settings .page {
 app-settings .head {
   background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 55%, #14507a 100%);
   color: #fff;
-  padding: clamp(10px, 1.4vh, 16px) clamp(16px, 2.5vw, 32px);
+  padding: clamp(6px, 1vh, 12px) clamp(14px, 2.5vw, 28px);
   box-shadow: 0 2px 12px rgba(7, 35, 60, 0.2);
 }
 
@@ -55,7 +55,7 @@ app-settings .headInner {
 
 app-settings .head h1 {
   margin: 0;
-  font-size: clamp(1.25rem, 2.1vw, 1.7rem);
+  font-size: clamp(1.05rem, 1.7vw, 1.35rem);
   font-weight: 700;
   letter-spacing: -0.02em;
   color: #fff;
@@ -63,7 +63,7 @@ app-settings .head h1 {
 
 app-settings .muted {
   margin: 0;
-  font-size: clamp(0.8rem, 1.05vw, 1rem);
+  font-size: clamp(0.72rem, 0.95vw, 0.88rem);
   color: rgba(255, 255, 255, 0.72);
   line-height: 1.3;
 }
@@ -84,14 +84,13 @@ app-settings .main {
 }
 
 app-settings .panel {
-  padding: var(--settings-pad) clamp(12px, 1.8vw, 22px);
+  padding: var(--settings-pad) clamp(10px, 1.5vw, 18px);
   display: flex;
   flex-direction: column;
   gap: var(--settings-gap);
   min-width: 0;
   min-height: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
+  overflow: hidden;
   border-right: 1px solid rgba(7, 35, 60, 0.08);
 }
 
@@ -146,7 +145,7 @@ app-settings .fields {
   display: flex;
   flex-direction: column;
   gap: var(--settings-gap);
-  flex: 0 0 auto;
+  flex: 1;
   min-height: 0;
   justify-content: flex-start;
   padding: var(--settings-card-pad);
@@ -157,10 +156,10 @@ app-settings .fields {
 
 app-settings .displayGroups {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: 1fr 1fr;
   grid-auto-rows: auto;
-  gap: clamp(10px, 1.5vh, 16px);
-  flex: 0 0 auto;
+  gap: clamp(6px, 1vh, 10px);
+  flex: 1;
   min-height: 0;
   align-content: start;
 }
@@ -174,7 +173,7 @@ app-settings .displayGroup {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: clamp(10px, 1.2vh, 16px);
+  gap: clamp(6px, 0.9vh, 10px);
   justify-content: flex-start;
 }
 
@@ -189,37 +188,38 @@ app-settings .displayGroupTitle {
 
 app-settings .displayGrid {
   display: grid;
-  gap: clamp(8px, 1.2vh, 14px);
+  gap: clamp(6px, 0.9vh, 10px) clamp(6px, 0.8vw, 10px);
   align-content: start;
 }
 
-/* Always stack — panel columns are too narrow for side-by-side selects. */
-app-settings .displayGrid--2,
-app-settings .displayGrid--3,
-app-settings .coordRow {
-  grid-template-columns: 1fr;
+app-settings .displayGrid--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+app-settings .displayGrid--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 app-settings .displayGroup--look {
-  grid-column: auto;
+  grid-column: 1 / -1;
 }
 
 app-settings .lookRows {
   display: flex;
   flex-direction: column;
-  gap: clamp(10px, 1.4vh, 16px);
+  gap: clamp(6px, 0.9vh, 10px);
 }
 
 app-settings .lookRow {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: clamp(8px, 1.1vh, 12px);
-  align-items: stretch;
+  grid-template-columns: clamp(40px, 3.2vw, 52px) repeat(2, minmax(0, 1fr));
+  gap: clamp(6px, 0.9vh, 10px) clamp(6px, 0.8vw, 10px);
+  align-items: end;
 }
 
 app-settings .displayGroup--full .lookRow--with-hourly,
 app-settings .displayGroup--simple .lookRow--with-hourly {
-  grid-template-columns: 1fr;
+  grid-template-columns: clamp(40px, 3.2vw, 52px) repeat(3, minmax(0, 1fr));
 }
 
 app-settings .lookRowLabel {
@@ -228,18 +228,21 @@ app-settings .lookRowLabel {
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--muted);
-  padding-bottom: 0;
+  padding-bottom: clamp(4px, 0.6vh, 8px);
 }
 
 app-settings .displayGroup--sizes {
-  grid-column: auto;
+  grid-column: 1 / -1;
 }
 
-app-settings .sizingBtnRow--2,
+app-settings .sizingBtnRow--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 app-settings .sizingBtnRow {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: clamp(10px, 1.2vh, 14px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(6px, 0.9vh, 10px);
   align-content: start;
 }
 
@@ -247,8 +250,8 @@ app-settings .sizingBtn {
   width: 100%;
   justify-content: center;
   font-size: var(--settings-input);
-  padding: clamp(14px, 1.6vh, 20px) clamp(14px, 1.4vw, 22px);
-  min-height: clamp(52px, 7vh, 72px);
+  padding: clamp(8px, 1vh, 12px) clamp(10px, 1vw, 14px);
+  min-height: var(--settings-input-min-h);
 }
 
 app-settings .page--sizing .main,
@@ -541,7 +544,7 @@ app-settings .shiftSlider {
 
 app-settings .coordRow {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: 1fr 1fr;
   gap: var(--settings-gap);
 }
 
@@ -594,13 +597,9 @@ app-settings .input--readonly:disabled {
 
 app-settings .geoRow {
   display: flex;
-  flex-direction: column;
-  align-items: stretch;
+  align-items: center;
   gap: 8px;
-}
-
-app-settings .geoRow .btn {
-  width: 100%;
+  flex-wrap: wrap;
 }
 
 app-settings .geoError {
@@ -671,11 +670,8 @@ app-settings .btn.primary:hover:not(:disabled) {
   box-shadow: 0 6px 18px rgba(7, 35, 60, 0.35);
 }
 
-/*
- * Vertical / narrow settings: one clear column, full-width fields.
- * Portrait kiosks are often still “wide” in CSS px, so orientation matters too.
- */
-@media (max-width: 1100px), (orientation: portrait) {
+/* Narrow phones only — keep the board-style one-screen layout elsewhere. */
+@media (max-width: 700px) {
   app-settings {
     height: auto;
     max-height: none;
@@ -690,7 +686,6 @@ app-settings .btn.primary:hover:not(:disabled) {
 
   app-settings .main {
     grid-template-columns: 1fr;
-    grid-template-rows: none;
     overflow: visible;
   }
 
@@ -700,30 +695,10 @@ app-settings .btn.primary:hover:not(:disabled) {
     border-bottom: 1px solid rgba(7, 35, 60, 0.08);
   }
 
-  app-settings .panel:last-child {
-    border-bottom: none;
-  }
-
-  app-settings .fields {
-    flex: 0 0 auto;
-  }
-
   app-settings .displayGroups {
     grid-template-columns: 1fr;
-    grid-auto-rows: auto;
-    flex: 0 0 auto;
   }
 
-  app-settings .displayGroup {
-    justify-content: flex-start;
-  }
-
-  app-settings .displayGroup--look,
-  app-settings .displayGroup--sizes {
-    grid-column: auto;
-  }
-
-  /* Prefer a new line over two cramped side-by-side controls. */
   app-settings .displayGrid--2,
   app-settings .displayGrid--3,
   app-settings .sizingBtnRow,
@@ -756,7 +731,6 @@ app-settings .btn.primary:hover:not(:disabled) {
     order: 2;
     border-left: none;
     border-top: 2px solid rgba(7, 35, 60, 0.12);
-    box-shadow: 0 -8px 28px rgba(7, 35, 60, 0.12);
     max-height: 48vh;
   }
 
@@ -764,13 +738,8 @@ app-settings .btn.primary:hover:not(:disabled) {
     grid-template-columns: 1fr;
   }
 
-  app-settings .sizingStudioPrayerDock {
-    max-height: min(52vh, 420px);
-  }
-
   app-settings .footer {
     justify-content: stretch;
-    flex-wrap: wrap;
   }
 
   app-settings .btn.primary {

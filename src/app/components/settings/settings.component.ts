@@ -88,33 +88,33 @@ export class SettingsComponent implements OnInit {
   }
 
   readonly fajrAngleOptions: Array<{ value: FajrAngleOption; label: string }> = [
-    { value: 'method', label: 'From calculation method' },
+    { value: 'method', label: 'From method' },
     { value: 15, label: '15°' },
     { value: 18, label: '18°' },
   ];
 
   readonly ishaAngleOptions: Array<{ value: IshaAngleOption; label: string }> = [
-    { value: 'method', label: 'From calculation method' },
+    { value: 'method', label: 'From method' },
     { value: 15, label: '15°' },
     { value: 17, label: '17°' },
     { value: 18, label: '18°' },
   ];
 
   readonly nightModeOptions: Array<{ value: NightMode; label: string }> = [
-    { value: 'auto', label: 'Automatic (dark from sunset to sunrise)' },
-    { value: 'on', label: 'Always on (dark)' },
-    { value: 'off', label: 'Off (normal / light)' },
+    { value: 'auto', label: 'Automatic' },
+    { value: 'on', label: 'Always on' },
+    { value: 'off', label: 'Off' },
   ];
 
   readonly displayLanguageOptions: Array<{ value: DisplayLanguage; label: string }> = [
     { value: 'en', label: 'English' },
-    { value: 'bn', label: 'Bangla (বাংলা)' },
+    { value: 'bn', label: 'Bangla' },
   ];
 
   readonly sleepModeOptions: Array<{ value: SleepModeOption; label: string }> = [
-    { value: 'off', label: 'Off (full prayer grid)' },
-    { value: 'sleep', label: 'Sleep only — after Isha until sunrise' },
-    { value: 'always', label: 'Always — simple layout all day' },
+    { value: 'off', label: 'Off' },
+    { value: 'sleep', label: 'Sleep only' },
+    { value: 'always', label: 'Always' },
   ];
 
   /** Full prayer grid is used (always, or daytime when Sleep-only). */
@@ -133,14 +133,14 @@ export class SettingsComponent implements OnInit {
   }
 
   readonly colorRotationOptions: Array<{ value: ColorRotation; label: string }> = [
-    { value: 'off', label: 'Off — keep chosen colors' },
-    { value: 'hourly', label: 'Every hour — cycle through colors' },
+    { value: 'off', label: 'Off' },
+    { value: 'hourly', label: 'Every hour' },
   ];
 
   readonly screenLayoutOptions: Array<{ value: ScreenLayout; label: string }> = [
-    { value: 'auto', label: 'Automatic (follow device orientation)' },
-    { value: 'landscape', label: 'Landscape (wall — clock beside prayers)' },
-    { value: 'portrait', label: 'Portrait (stacked — clock on top)' },
+    { value: 'auto', label: 'Automatic' },
+    { value: 'landscape', label: 'Landscape' },
+    { value: 'portrait', label: 'Portrait' },
   ];
 
   readonly clockPanelScaleOptions: Array<{ key: keyof ClockPanelScale; label: string }> = [
