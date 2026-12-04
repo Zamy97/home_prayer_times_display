@@ -221,60 +221,53 @@ If this Pi was first set up with **B1 offline**, skip the nano steps and run **B
 
 Prefer `./scripts/pi-kiosk/install-online.sh` (B1.7). Manual steps below if you are not using this repo on the Pi.
 
-```bash
-mkdir -p ~/bin
-nano ~/bin/prayer-kiosk.sh
-```
-
-Paste (adjust the Chromium binary name if needed):
+**Important:** `.desktop` autostart does **not** expand `$HOME`. Always write the absolute path (`/home/pi/...`) into the file. The commands below expand `$HOME` once when they create the files.
 
 ```bash
+mkdir -p "$HOME/bin"
+cat > "$HOME/bin/prayer-kiosk.sh" <<EOF
 #!/usr/bin/env bash
 set -euo pipefail
 
 URL="https://home-prayer-times-display.vercel.app/"
-PROFILE_DIR="${HOME}/.config/prayer-times-kiosk-online/chromium"
-mkdir -p "$PROFILE_DIR"
+PROFILE_DIR="$HOME/.config/prayer-times-kiosk-online/chromium"
+mkdir -p "\$PROFILE_DIR"
 
-# Prefer whichever Chromium package exists
 if command -v chromium >/dev/null 2>&1; then
   CHROMIUM=chromium
 else
   CHROMIUM=chromium-browser
 fi
 
-# Restart browser if it crashes
 while true; do
-  "$CHROMIUM" \
-    --kiosk "$URL" \
-    --app="$URL" \
-    --user-data-dir="$PROFILE_DIR" \
-    --no-first-run \
-    --no-default-browser-check \
-    --disable-session-crashed-bubble \
-    --disable-infobars \
-    --disable-translate \
-    --ozone-platform-hint=auto \
+  "\$CHROMIUM" \\
+    --kiosk "\$URL" \\
+    --app="\$URL" \\
+    --user-data-dir="\$PROFILE_DIR" \\
+    --no-first-run \\
+    --no-default-browser-check \\
+    --disable-session-crashed-bubble \\
+    --disable-infobars \\
+    --disable-translate \\
+    --ozone-platform-hint=auto \\
     --autoplay-policy=no-user-gesture-required || true
   sleep 3
 done
+EOF
+chmod +x "$HOME/bin/prayer-kiosk.sh"
 ```
 
+Confirm the absolute path was written (should show `/home/YOURUSER/...`, not `$HOME`):
+
 ```bash
-chmod +x ~/bin/prayer-kiosk.sh
+head -n 8 "$HOME/bin/prayer-kiosk.sh"
 ```
 
 #### B2.2 Autostart on desktop login (works on current Pi OS)
 
 ```bash
-mkdir -p ~/.config/autostart
-nano ~/.config/autostart/prayer-times-kiosk.desktop
-```
-
-Paste:
-
-```bash
-cat > ~/.config/autostart/prayer-times-kiosk.desktop <<EOF
+mkdir -p "$HOME/.config/autostart"
+cat > "$HOME/.config/autostart/prayer-times-kiosk.desktop" <<EOF
 [Desktop Entry]
 Type=Application
 Name=Prayer Times Kiosk
@@ -285,24 +278,40 @@ X-GNOME-Autostart-enabled=true
 EOF
 ```
 
-That writes your real home path. Do not leave a `REPLACE_USER` placeholder.
-
-#### B2.3 Optional: labwc autostart (Bookworm / Trixie default compositor)
-
-If you prefer the compositor autostart file (see Raspberry Pi forum notes on **labwc**):
+Check that `Exec=` is absolute:
 
 ```bash
-mkdir -p ~/.config/labwc
-nano ~/.config/labwc/autostart
+grep '^Exec=' "$HOME/.config/autostart/prayer-times-kiosk.desktop"
+# expect: Exec=/home/pi/bin/prayer-kiosk.sh   (your username, not $HOME)
 ```
 
-Add a line like:
+#### B2.3 labwc autostart (Bookworm / Trixie — usually required)
+
+Current Raspberry Pi OS often starts apps from `~/.config/labwc/autostart`, not only the `.desktop` file. Write an absolute path here too:
 
 ```bash
-"$HOME/bin/prayer-kiosk.sh" &
+mkdir -p "$HOME/.config/labwc"
+# Drop any old offline / broken kiosk lines
+if [[ -f "$HOME/.config/labwc/autostart" ]]; then
+  grep -vE 'start-kiosk\.sh|prayer-kiosk\.sh|start-online-kiosk\.sh|# prayer-times-kiosk' \
+    "$HOME/.config/labwc/autostart" > /tmp/labwc-autostart.clean || true
+  mv /tmp/labwc-autostart.clean "$HOME/.config/labwc/autostart"
+fi
+{
+  echo ""
+  echo "# prayer-times-kiosk — online hosted display"
+  echo "sleep 3"
+  echo "$HOME/bin/prayer-kiosk.sh >>$HOME/prayer-times-kiosk.log 2>&1 &"
+} >> "$HOME/.config/labwc/autostart"
+chmod +x "$HOME/.config/labwc/autostart"
 ```
 
-First **remove** any leftover `start-kiosk.sh` line from the B1 install. Do **not** enable both this and the `.desktop` autostart unless you want two browsers.
+Confirm:
+
+```bash
+grep prayer-kiosk "$HOME/.config/labwc/autostart"
+# expect a /home/.../bin/prayer-kiosk.sh line, not $HOME
+```
 
 #### B2.4 Configure Settings once
 
@@ -502,6 +511,7 @@ amixer scontrols
 | Cron times wrong after move | Re-run `./updateAzaanTimers.py --lat … --lng … --method …` |
 | Online kiosk blank | Pi needs internet; open the Vercel URL in a normal browser first |
 | Username / paths wrong | Replace `/home/pi` with `echo $HOME` |
+| Reboot never opens Vercel | `.desktop` / labwc still have literal `$HOME` (does not expand). Re-run B1.7 `install-online.sh`, or rewrite autostart with absolute `/home/USER/...` paths and `grep Exec=` / `grep prayer-kiosk` to confirm |
 
 ---
 

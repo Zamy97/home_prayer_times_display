@@ -193,7 +193,7 @@ git pull
 sudo reboot
 ```
 
-That uninstalls the offline autostart (including the labwc leftover that usually keeps the local kiosk running) and starts [home-prayer-times-display.vercel.app](https://home-prayer-times-display.vercel.app). Keep Wi‑Fi on and re-enter Settings once — online uses a different Chromium profile.
+That uninstalls the offline autostart (including the labwc leftover that usually keeps the local kiosk running) and writes **absolute** `/home/...` paths into `.desktop` + labwc (literal `$HOME` in those files often fails on reboot). Opens [home-prayer-times-display.vercel.app](https://home-prayer-times-display.vercel.app). Keep Wi‑Fi on and re-enter Settings once — online uses a different Chromium profile.
 
 Live hosted URL: https://home-prayer-times-display.vercel.app
 

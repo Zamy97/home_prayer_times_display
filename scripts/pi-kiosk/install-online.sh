@@ -52,10 +52,12 @@ install_labwc_online() {
     echo ""
     echo "# prayer-times-kiosk — online hosted display"
     echo "sleep 3"
-    echo "\"$ONLINE_SCRIPT\" >>\"$LOG_FILE\" 2>&1 &"
+    # Absolute paths only — labwc may not expand $HOME the way a login shell does.
+    echo "$ONLINE_SCRIPT >>$LOG_FILE 2>&1 &"
   } >>"$LABWC_AUTOSTART"
   chmod +x "$LABWC_AUTOSTART"
   echo "labwc autostart: $LABWC_AUTOSTART"
+  grep -E 'start-online-kiosk|prayer-kiosk' "$LABWC_AUTOSTART" || true
 }
 
 echo "Stopping the offline (B1) kiosk so it cannot fight the online one..."
@@ -69,16 +71,17 @@ sleep 0.4
 chmod +x "$ONLINE_SCRIPT" "$SCRIPT_DIR/stop-kiosk.sh"
 mkdir -p "$AUTOSTART_DIR"
 
-# Always write $HOME — never a REPLACE_USER placeholder.
+# Desktop Entry Exec does not expand $HOME — bake the absolute path now.
 cat >"$DESKTOP_FILE" <<EOF
 [Desktop Entry]
 Type=Application
 Name=Prayer Times Kiosk
 Comment=Full-screen hosted prayer times display
-Exec="$ONLINE_SCRIPT"
+Exec=$ONLINE_SCRIPT
 Terminal=false
 X-GNOME-Autostart-enabled=true
 EOF
+echo "Wrote desktop Exec=$(grep '^Exec=' "$DESKTOP_FILE" | cut -d= -f2-)"
 
 # Desktop shortcut to leave kiosk (Wi-Fi / desktop).
 APPS_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
