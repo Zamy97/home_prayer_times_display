@@ -674,7 +674,11 @@ app-settings .btn.primary:hover:not(:disabled) {
   box-shadow: 0 6px 18px rgba(7, 35, 60, 0.35);
 }
 
-@media (max-width: 900px) {
+/*
+ * Vertical / narrow settings: one clear column, full-width fields.
+ * Portrait kiosks are often still “wide” in CSS px, so orientation matters too.
+ */
+@media (max-width: 1100px), (orientation: portrait) {
   app-settings {
     height: auto;
     max-height: none;
@@ -688,39 +692,57 @@ app-settings .btn.primary:hover:not(:disabled) {
   }
 
   app-settings .main {
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: auto auto;
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
     overflow: visible;
   }
 
   app-settings .panel {
     overflow: visible;
+    border-right: none;
+    border-bottom: 1px solid rgba(7, 35, 60, 0.08);
   }
 
-  app-settings .panel--display {
-    grid-column: 1 / -1;
-    border-right: none;
-    border-top: 1px solid rgba(7, 35, 60, 0.08);
+  app-settings .panel:last-child {
+    border-bottom: none;
+  }
+
+  app-settings .fields {
+    flex: 0 0 auto;
   }
 
   app-settings .displayGroups {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
+    grid-auto-rows: auto;
+    flex: 0 0 auto;
   }
 
+  app-settings .displayGroup {
+    justify-content: flex-start;
+  }
+
+  app-settings .displayGroup--look,
+  app-settings .displayGroup--sizes {
+    grid-column: auto;
+  }
+
+  /* Prefer a new line over two cramped side-by-side controls. */
   app-settings .displayGrid--2,
   app-settings .displayGrid--3,
-  app-settings .sizingBtnRow {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  app-settings .sizingBtnRow,
+  app-settings .sizingBtnRow--2,
+  app-settings .coordRow {
+    grid-template-columns: 1fr;
   }
 
   app-settings .lookRow,
   app-settings .displayGroup--full .lookRow--with-hourly,
   app-settings .displayGroup--simple .lookRow--with-hourly {
-    grid-template-columns: 40px repeat(2, minmax(0, 1fr));
+    grid-template-columns: 1fr;
   }
 
-  app-settings .lookRow--with-hourly .field:last-child {
-    grid-column: 2 / -1;
+  app-settings .lookRowLabel {
+    padding-bottom: 0;
   }
 
   app-settings .sizingStudio--preview-left {
@@ -730,6 +752,7 @@ app-settings .btn.primary:hover:not(:disabled) {
 
   app-settings .sizingStudio--preview-left .sizingStudioPreview {
     order: 1;
+    min-height: 52vh;
   }
 
   app-settings .sizingStudio--preview-left .sizingStudioControls {
@@ -740,10 +763,6 @@ app-settings .btn.primary:hover:not(:disabled) {
     max-height: 48vh;
   }
 
-  app-settings .sizingStudio--preview-left .sizingStudioPreview {
-    min-height: 52vh;
-  }
-
   app-settings .sizingStudioPrayerSliders {
     grid-template-columns: 1fr;
   }
@@ -751,27 +770,10 @@ app-settings .btn.primary:hover:not(:disabled) {
   app-settings .sizingStudioPrayerDock {
     max-height: min(52vh, 420px);
   }
-}
-
-@media (max-width: 600px) {
-  app-settings .main {
-    grid-template-columns: 1fr;
-  }
-
-  app-settings .panel {
-    border-right: none;
-    border-bottom: 1px solid rgba(7, 35, 60, 0.08);
-  }
-
-  app-settings .displayGrid--2,
-  app-settings .displayGrid--3,
-  app-settings .sizingBtnRow,
-  app-settings .coordRow {
-    grid-template-columns: 1fr;
-  }
 
   app-settings .footer {
     justify-content: stretch;
+    flex-wrap: wrap;
   }
 
   app-settings .btn.primary {
@@ -779,3 +781,4 @@ app-settings .btn.primary:hover:not(:disabled) {
     min-width: 0;
   }
 }
+
