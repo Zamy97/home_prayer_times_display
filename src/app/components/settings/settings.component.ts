@@ -479,7 +479,9 @@ export class SettingsComponent implements OnInit {
    * Portrait: no side-by-side clock, so Left/Right maps straight to column balance.
    */
   get prayerShiftSlider(): number {
-    if (this.isPortraitBoard()) return this.prayerPanelShift;
+    // Portrait column math grows the time columns when --prayer-shift rises; invert
+    // the slider so Left/Right matches what people expect from the landscape control.
+    if (this.isPortraitBoard()) return -this.prayerPanelShift;
     return this.panelLeft ? -this.prayerPanelShift : this.prayerPanelShift;
   }
 
@@ -487,7 +489,7 @@ export class SettingsComponent implements OnInit {
     const n = Number(raw);
     if (!Number.isFinite(n)) return;
     if (this.isPortraitBoard()) {
-      this.prayerPanelShift = normalizePrayerPanelShift(n);
+      this.prayerPanelShift = normalizePrayerPanelShift(-n);
     } else {
       const towardClock = this.panelLeft ? -n : n;
       this.prayerPanelShift = normalizePrayerPanelShift(towardClock);
