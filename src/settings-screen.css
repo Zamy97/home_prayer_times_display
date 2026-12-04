@@ -612,15 +612,15 @@ app-settings .footer {
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  gap: 12px;
-  padding: clamp(10px, 1.4vh, 16px) clamp(16px, 2.5vw, 32px);
+  gap: 10px;
+  padding: clamp(6px, 1vh, 12px) clamp(14px, 2.5vw, 28px);
   background: linear-gradient(180deg, #f5f3f1 0%, #ebe8e5 100%);
   border-top: 1px solid rgba(7, 35, 60, 0.1);
   flex-shrink: 0;
 }
 
 app-settings .btn {
-  padding: clamp(11px, 1.2vh, 15px) clamp(18px, 1.8vw, 28px);
+  padding: clamp(8px, 1vh, 12px) clamp(14px, 1.5vw, 22px);
   border-radius: var(--radius-sm);
   border: 1px solid rgba(7, 35, 60, 0.22);
   background: #fff;
