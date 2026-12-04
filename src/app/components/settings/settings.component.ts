@@ -284,6 +284,7 @@ export class SettingsComponent implements OnInit {
   nightMode: NightMode = 'off';
   sleepMode: SleepModeOption = 'off';
   prayerBanAlert = true;
+  weatherEffects = true;
   screenLayout: ScreenLayout = 'auto';
   displayLanguage: DisplayLanguage = 'en';
   clockPanelScale: ClockPanelScale = { ...DEFAULT_CLOCK_PANEL_SCALE };
@@ -327,6 +328,7 @@ export class SettingsComponent implements OnInit {
     this.nightMode = s.nightMode ?? 'off';
     this.sleepMode = s.sleepMode ?? 'off';
     this.prayerBanAlert = s.prayerBanAlert !== false;
+    this.weatherEffects = s.weatherEffects !== false;
     this.screenLayout = s.screenLayout ?? 'auto';
     this.displayLanguage = s.displayLanguage ?? 'en';
     this.clockPanelScale = { ...(s.clockPanelScale ?? DEFAULT_CLOCK_PANEL_SCALE) };
@@ -604,6 +606,7 @@ export class SettingsComponent implements OnInit {
       nightMode: this.nightMode,
       sleepMode: this.sleepMode,
       prayerBanAlert: this.prayerBanAlert,
+      weatherEffects: this.weatherEffects,
       screenLayout: this.screenLayout,
       displayLanguage: this.displayLanguage,
       clockPanelScale: { ...this.clockPanelScale },

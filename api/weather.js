@@ -27,12 +27,35 @@ function asTemp(value) {
   return typeof value === 'number' && !Number.isNaN(value) ? value : null;
 }
 
+/** Map OpenWeather condition id → soft board overlay. */
+function effectFromOpenWeatherId(id) {
+  if (typeof id !== 'number' || !Number.isFinite(id)) return 'none';
+  if (id >= 200 && id < 300) return 'storm';
+  if (id >= 300 && id < 600) return 'rain';
+  if (id >= 600 && id < 700) return 'snow';
+  if (id >= 700 && id < 800) return 'clouds';
+  if (id === 800) return 'sun';
+  if (id >= 801 && id <= 804) return 'clouds';
+  return 'none';
+}
+
+/** Map Open-Meteo WMO weather_code → soft board overlay. */
+function effectFromOpenMeteoCode(code) {
+  if (typeof code !== 'number' || !Number.isFinite(code)) return 'none';
+  if (code === 0 || code === 1) return 'sun';
+  if (code === 2 || code === 3 || code === 45 || code === 48) return 'clouds';
+  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return 'rain';
+  if ((code >= 71 && code <= 77) || (code >= 85 && code <= 86)) return 'snow';
+  if (code >= 95 && code <= 99) return 'storm';
+  return 'none';
+}
+
 async function fetchOpenMeteo(lat, lon) {
   const url =
     'https://api.open-meteo.com/v1/forecast' +
     `?latitude=${encodeURIComponent(String(lat))}` +
     `&longitude=${encodeURIComponent(String(lon))}` +
-    '&current=temperature_2m,apparent_temperature' +
+    '&current=temperature_2m,apparent_temperature,weather_code' +
     '&temperature_unit=fahrenheit';
 
   const upstream = await fetch(url);
@@ -44,9 +67,11 @@ async function fetchOpenMeteo(lat, lon) {
   const data = await upstream.json();
   const temp = asTemp(data?.current?.temperature_2m);
   if (temp === null) throw new Error('Open-Meteo temp missing');
+  const weatherCode = data?.current?.weather_code;
   return {
     temp,
     feelsLike: asTemp(data?.current?.apparent_temperature),
+    effect: effectFromOpenMeteoCode(weatherCode),
     source: 'openmeteo',
   };
 }
@@ -69,9 +94,11 @@ async function fetchOpenWeather(lat, lon, key) {
   const data = await upstream.json();
   const temp = asTemp(data?.current?.temp);
   if (temp === null) throw new Error('OWM temp missing');
+  const weatherId = data?.current?.weather?.[0]?.id;
   return {
     temp,
     feelsLike: asTemp(data?.current?.feels_like),
+    effect: effectFromOpenWeatherId(weatherId),
     source: 'openweather',
   };
 }
@@ -111,10 +138,10 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    const { temp, feelsLike, source } = await resolveTemp(lat, lon);
+    const { temp, feelsLike, effect, source } = await resolveTemp(lat, lon);
     res.statusCode = 200;
     setOkCache(res);
-    return res.end(JSON.stringify({ temp, feelsLike, source }));
+    return res.end(JSON.stringify({ temp, feelsLike, effect, source }));
   } catch {
     res.setHeader('Cache-Control', 'no-store');
     res.statusCode = 502;

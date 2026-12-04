@@ -254,6 +254,19 @@
                 <option [ngValue]="false">Off</option>
               </select>
             </label>
+
+            <label class="field">
+              <span class="label">Weather effects</span>
+              <select
+                class="input"
+                [(ngModel)]="weatherEffects"
+                name="weatherEffects"
+                title="Soft rain, snow, clouds, or a slight sun glow in the corner. Kept light so the prayer times stay readable."
+              >
+                <option [ngValue]="true">On</option>
+                <option [ngValue]="false">Off</option>
+              </select>
+            </label>
           </div>
         </div>
 

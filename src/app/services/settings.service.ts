@@ -520,6 +520,11 @@ export type PrayerSettings = {
    * "do not pray" message during the three classical prohibited windows.
    */
   prayerBanAlert: boolean;
+  /**
+   * Soft rain / snow / clouds / sun overlays from current weather.
+   * Kept subtle so board text stays readable.
+   */
+  weatherEffects: boolean;
   /** Independent typography multipliers for Sleep mode. */
   sleepModeScale: SleepModeScale;
   /** Wall vs stacked layout. Auto follows device orientation. */
@@ -577,6 +582,7 @@ const DEFAULT_SETTINGS: PrayerSettings = {
   nightMode: 'off',
   sleepMode: 'off',
   prayerBanAlert: true,
+  weatherEffects: true,
   sleepModeScale: { ...DEFAULT_SLEEP_MODE_SCALE },
   screenLayout: 'auto',
   displayLanguage: 'en',
@@ -892,6 +898,7 @@ export class SettingsService {
       sleepMode: resolveSleepModeOption(parsed),
       // Default on for existing installs that never had this key.
       prayerBanAlert: parsed.prayerBanAlert !== false,
+      weatherEffects: parsed.weatherEffects !== false,
       sleepModeScale: resolveSleepModeScale(parsed),
       screenLayout: isScreenLayout(parsed.screenLayout)
         ? parsed.screenLayout

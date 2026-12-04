@@ -5,7 +5,7 @@ import { interval, startWith, Subject, switchMap, take } from 'rxjs';
 import { PrayerTimesService } from '../../services/prayer-times.service';
 import { PrayTimeTimes } from '../../lib/praytime';
 import { SettingsService } from '../../services/settings.service';
-import { WeatherService } from '../../services/weather.service';
+import { WeatherEffect, WeatherService, isWeatherEffect } from '../../services/weather.service';
 import { HijriDateService } from '../../services/hijri-date.service';
 import { GeoError, GeolocationService } from '../../services/geolocation.service';
 import {
@@ -285,6 +285,11 @@ export class HomeComponent implements OnInit {
   currentTempF: number | null = null;
   /** Feels-like / apparent temperature in °F */
   feelsLikeTempF: number | null = null;
+  /** Soft weather overlay from the latest reading (gated by settings). */
+  private weatherEffectRaw: WeatherEffect = 'none';
+  get weatherEffect(): WeatherEffect {
+    return this.settings.weatherEffects === false ? 'none' : this.weatherEffectRaw;
+  }
 
   /** 'loading' while requesting location, null when idle, message when error */
   geoStatus: 'loading' | null | string = null;
@@ -360,7 +365,7 @@ export class HomeComponent implements OnInit {
 
   private hotCornerTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly hotCornerHoldMs = 1800;
-  private readonly tempCacheKey = 'weatherTemp.v2';
+  private readonly tempCacheKey = 'weatherTemp.v3';
   /** How long a cached temp is still useful after failed refreshes (keep showing something). */
   private readonly tempCacheMaxAgeMs = 6 * 60 * 60 * 1000;
   /** How often we poll for a fresh reading (Open-Meteo is free — 10 min stays current). */
@@ -554,15 +559,21 @@ export class HomeComponent implements OnInit {
     if (!coords) {
       this.currentTempF = null;
       this.feelsLikeTempF = null;
+      this.weatherEffectRaw = 'none';
       return;
     }
 
     // Show last known temp immediately so the strip never blanks on a blip.
-    if (this.currentTempF === null) {
+    if (this.currentTempF === null || this.weatherEffectRaw === 'none') {
       const cached = this.readCachedTemp(coords);
       if (cached) {
-        this.currentTempF = cached.temp;
-        this.feelsLikeTempF = cached.feelsLike;
+        if (this.currentTempF === null) {
+          this.currentTempF = cached.temp;
+          this.feelsLikeTempF = cached.feelsLike;
+        }
+        if (this.weatherEffectRaw === 'none' && cached.effect !== 'none') {
+          this.weatherEffectRaw = cached.effect;
+        }
       }
     }
 
@@ -576,7 +587,8 @@ export class HomeComponent implements OnInit {
       next: (reading) => {
         this.currentTempF = reading.tempF;
         this.feelsLikeTempF = reading.feelsLikeF;
-        this.writeCachedTemp(coords, reading.tempF, reading.feelsLikeF);
+        this.weatherEffectRaw = reading.effect;
+        this.writeCachedTemp(coords, reading.tempF, reading.feelsLikeF, reading.effect);
       },
       error: () => {
         // Keep showing last known value (in-memory or localStorage). Never clear to "--".
@@ -585,6 +597,7 @@ export class HomeComponent implements OnInit {
           if (cached) {
             this.currentTempF = cached.temp;
             this.feelsLikeTempF = cached.feelsLike;
+            this.weatherEffectRaw = cached.effect;
           }
         }
       },
@@ -600,13 +613,14 @@ export class HomeComponent implements OnInit {
 
   private readCachedTemp(
     coords: { lat: number; lng: number }
-  ): { temp: number; feelsLike: number | null } | null {
+  ): { temp: number; feelsLike: number | null; effect: WeatherEffect } | null {
     try {
       const raw = localStorage.getItem(this.tempCacheKey);
       if (!raw) return null;
       const parsed = JSON.parse(raw) as {
         temp?: number;
         feelsLike?: number | null;
+        effect?: string;
         lat?: number;
         lng?: number;
         fetchedAt?: number;
@@ -623,7 +637,11 @@ export class HomeComponent implements OnInit {
         typeof parsed.feelsLike === 'number' && !Number.isNaN(parsed.feelsLike)
           ? parsed.feelsLike
           : null;
-      return { temp: parsed.temp, feelsLike };
+      return {
+        temp: parsed.temp,
+        feelsLike,
+        effect: isWeatherEffect(parsed.effect) ? parsed.effect : 'none',
+      };
     } catch {
       return null;
     }
@@ -632,7 +650,8 @@ export class HomeComponent implements OnInit {
   private writeCachedTemp(
     coords: { lat: number; lng: number },
     temp: number,
-    feelsLike: number | null
+    feelsLike: number | null,
+    effect: WeatherEffect
   ): void {
     try {
       localStorage.setItem(
@@ -640,6 +659,7 @@ export class HomeComponent implements OnInit {
         JSON.stringify({
           temp,
           feelsLike,
+          effect,
           lat: coords.lat,
           lng: coords.lng,
           fetchedAt: Date.now(),

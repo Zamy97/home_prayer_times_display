@@ -8,6 +8,7 @@ import { WeatherService } from '../../services/weather.service';
 import { GeolocationService } from '../../services/geolocation.service';
 import { HijriDateService } from '../../services/hijri-date.service';
 import { MosqueIqamahService } from '../../services/mosque-iqamah.service';
+import { WeatherEffectsComponent } from '../weather-effects/weather-effects.component';
 
 describe('HomeComponent', () => {
   let component: HomeComponent;
@@ -25,6 +26,7 @@ describe('HomeComponent', () => {
     nightMode: 'off',
     sleepMode: 'off',
     prayerBanAlert: true,
+    weatherEffects: true,
     sleepModeScale: { clock: 1, clockDouble: 1, facts: 1, labels: 1 },
     screenLayout: 'landscape',
     displayLanguage: 'en',
@@ -49,6 +51,7 @@ describe('HomeComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [HomeComponent],
+      imports: [WeatherEffectsComponent],
       providers: [
         {
           provide: SettingsService,
