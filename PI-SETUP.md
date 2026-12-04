@@ -6,14 +6,14 @@ Use this every time you set up a new house so you do not have to dig up commands
 
 | Piece | What it does |
 | --- | --- |
-| Prayer display | Full-screen Chromium kiosk showing times / clock / night & sleep modes |
+| Prayer display | Full-screen Chromium kiosk opening the hosted site |
 | Adhan clock | Plays adhan at each prayer via cron ([Zamy97/adhan](https://github.com/Zamy97/adhan)) |
 
 **Official references**
 
 - Raspberry Pi kiosk mode tutorial: [How to use a Raspberry Pi in kiosk mode](https://www.raspberrypi.com/tutorials/how-to-use-a-raspberry-pi-in-kiosk-mode/)
 - Adhan repo: [github.com/Zamy97/adhan](https://github.com/Zamy97/adhan)
-- Live display (optional online kiosk URL): [home-prayer-times-display.vercel.app](https://home-prayer-times-display.vercel.app)
+- Live display (kiosk URL): [home-prayer-times-display.vercel.app](https://home-prayer-times-display.vercel.app)
 - This app’s source: [github.com/Zamy97/home_prayer_times_display](https://github.com/Zamy97/home_prayer_times_display)
 
 ---
@@ -26,7 +26,7 @@ Use this every time you set up a new house so you do not have to dig up commands
 - HDMI display / TV / monitor
 - Speakers (for adhan) + 3.5mm aux or USB audio
 - Keyboard + mouse for the first setup (can remove later)
-- Wi‑Fi during install (display can run offline afterward if you use the local build)
+- **Wi‑Fi / ethernet** — the kiosk needs internet to load the hosted site
 
 **Note on username:** Newer Raspberry Pi OS images often use a custom user, not `pi`. In the commands below, if your home is `/home/yourname`, replace `/home/pi` with that path. `~` always means “current user’s home.”
 
@@ -94,58 +94,49 @@ mpv --version
 
 ---
 
-## Part B — Prayer times display (kiosk)
+## Part B — Online prayer display (Vercel kiosk)
 
-You have **two** good options. Use **B1** for most houses (offline-capable). Use **B2** if the Pi always has internet and you want the hosted site.
+Chromium opens **https://home-prayer-times-display.vercel.app** full-screen on desktop login. Keep Wi‑Fi on.
 
-### B1 — Recommended: offline local kiosk (this repo)
+**Important:** `.desktop` and labwc autostart do **not** expand `$HOME`. Always write **absolute** paths (`/home/pi/...`). The installer and commands below bake that in for you.
 
-Runs a local build at `http://127.0.0.1:4173/` and autostarts Chromium in kiosk mode. Settings stay on the Pi under `~/.config/prayer-times-kiosk/chromium`.
-
-#### B1.1 Clone the display app
+### B1 — Recommended: one-command installer
 
 ```bash
 cd ~
 git clone https://github.com/Zamy97/home_prayer_times_display.git
+# or: cd ~/home_prayer_times_display && git pull
+
 cd ~/home_prayer_times_display
-```
-
-#### B1.2 Install Node.js (needed to build once)
-
-```bash
-curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
-sudo apt-get install -y nodejs
-node -v
-npm -v
-```
-
-#### B1.3 Run the installer
-
-```bash
-cd ~/home_prayer_times_display
-chmod +x scripts/pi-kiosk/*.sh scripts/pi-kiosk/serve.py
-./scripts/pi-kiosk/install.sh
+chmod +x scripts/pi-kiosk/*.sh
+./scripts/pi-kiosk/install-online.sh
+sudo reboot
 ```
 
 This will:
 
-- Install missing packages (`python3`, `nodejs`/`npm`, Chromium) if needed
-- `npm install` / `npm ci` and build the production app
-- Create `~/.config/autostart/prayer-times-kiosk.desktop`
-- Also append to `~/.config/labwc/autostart` (Bookworm/Trixie Wayland desktop)
-- Start the kiosk **only if** a desktop session is already available
+- Stop any leftover old kiosk processes
+- Write `~/.config/autostart/prayer-times-kiosk.desktop` with an absolute `Exec=` path
+- Append `~/.config/labwc/autostart` (Bookworm/Trixie Wayland — usually what actually starts the kiosk)
+- Start Chromium to the Vercel URL if a desktop session is already up
 
-The mouse cursor stays visible so you can open Settings, leave the kiosk, or join Wi‑Fi before taking the Pi offline.
+If you ran it over **SSH**, Chromium cannot open yet (no display). That is expected — reboot with Desktop Autologin and it starts on the attached screen.
 
-If you ran the installer over **SSH**, Chromium cannot open yet (no `$DISPLAY` / Wayland). That is expected. Enable **Desktop Autologin**, reboot, and the kiosk starts on the attached screen.
+Confirm absolute paths (no literal `$HOME`):
 
-Log file:
+```bash
+grep '^Exec=' ~/.config/autostart/prayer-times-kiosk.desktop
+grep -E 'prayer-kiosk|start-online' ~/.config/labwc/autostart
+tail -n 40 ~/prayer-times-kiosk.log
+```
+
+Log while running:
 
 ```bash
 tail -f ~/prayer-times-kiosk.log
 ```
 
-To stop a failed SSH start loop (or leave kiosk for Wi‑Fi):
+Stop the kiosk (Wi‑Fi / desktop):
 
 ```bash
 ~/home_prayer_times_display/scripts/pi-kiosk/stop-kiosk.sh
@@ -153,10 +144,10 @@ To stop a failed SSH start loop (or leave kiosk for Wi‑Fi):
 
 Or in the app: hold top-left → Settings → **Exit to desktop**.
 
-#### B1.4 Configure the house in Settings
+### B2 — Configure the house in Settings
 
 1. Hold the **top-left corner** of the screen for ~1.8 seconds → Settings.
-2. Set city / lat / lng, calculation method, Asr, night mode, sleep mode, etc.
+2. Set city / lat / lng, calculation method, Asr, language, night mode, sleep mode, etc.
 3. Save (returns to the display).
 4. Reboot once and confirm it comes back full-screen by itself:
 
@@ -164,64 +155,9 @@ Or in the app: hold top-left → Settings → **Exit to desktop**.
 sudo reboot
 ```
 
-#### B1.5 Optional: take offline
+Settings live in `~/.config/prayer-times-kiosk-online/chromium`.
 
-After settings are saved (mouse stays visible in kiosk):
-
-1. Confirm the display looks correct.
-2. To reach Wi‑Fi: Settings → **Exit to desktop** (or run `scripts/pi-kiosk/stop-kiosk.sh`).  
-   Do **not** rely on Ctrl+W / Alt+F4 — the kiosk reopens those automatically.
-3. Use the Pi desktop Wi‑Fi icon, then run `start-kiosk.sh` or reboot.
-4. When ready for offline: turn Wi‑Fi off and reboot.
-5. Prayer times, clock, night/sleep modes, and saved settings still work. Weather may show the last cached value or `--`.
-6. Hijri date uses the same Central Hilal Committee calendar as online. The local kiosk server keeps calling `/api/hijri` (cache: `~/.config/prayer-times-kiosk/hijri-calendar.json`); the app also keeps a browser copy. Offline keeps the last good CHC day/name; when the network returns it refreshes again.
-
-#### B1.6 Uninstall / stop autostart
-
-```bash
-cd ~/home_prayer_times_display
-./scripts/pi-kiosk/uninstall.sh
-```
-
-This removes desktop/labwc autostart and stops `serve.py` + Chromium. The local server only runs while the B1 kiosk is active (on desktop login); it is not a separate always-on system service.
-
-#### B1.7 Switch to online (B2) later
-
-Do **not** only paste the B2 nano files. The offline installer also writes `~/.config/labwc/autostart`, and on current Raspberry Pi OS that is what actually starts the kiosk. If that leftover line still calls `start-kiosk.sh`, Chromium keeps opening `http://127.0.0.1:4173/` and the online script never wins. The B2 `.desktop` example also uses `/home/REPLACE_USER/...` — if that placeholder is left as-is, nothing starts.
-
-On the Pi, pull the latest scripts and run the switcher (it uninstalls B1, then installs B2 with your real `$HOME`):
-
-```bash
-cd ~/home_prayer_times_display
-git pull
-chmod +x scripts/pi-kiosk/*.sh
-./scripts/pi-kiosk/install-online.sh
-sudo reboot
-```
-
-After reboot you should see the hosted site, not `127.0.0.1:4173`. Keep Wi‑Fi on. Hold top-left → Settings and set the house again — B2 uses a different Chromium profile (`~/.config/prayer-times-kiosk-online/chromium`), so offline settings do not carry over.
-
-To confirm what is launching:
-
-```bash
-grep -E 'kiosk|4173|vercel' ~/.config/autostart/prayer-times-kiosk.desktop ~/.config/labwc/autostart ~/prayer-times-kiosk.log
-```
-
----
-
-### B2 — Online kiosk (hosted Vercel URL)
-
-Use when the Pi always has internet. Closest to the official [kiosk mode tutorial](https://www.raspberrypi.com/tutorials/how-to-use-a-raspberry-pi-in-kiosk-mode/) pattern: Chromium opens a URL full-screen on desktop login.
-
-**URL:** `https://home-prayer-times-display.vercel.app`
-
-If this Pi was first set up with **B1 offline**, skip the nano steps and run **B1.7** (`install-online.sh`). Manual B2 files do not remove the B1 labwc line, so both kiosks fight.
-
-#### B2.1 Create a start script
-
-Prefer `./scripts/pi-kiosk/install-online.sh` (B1.7). Manual steps below if you are not using this repo on the Pi.
-
-**Important:** `.desktop` autostart does **not** expand `$HOME`. Always write the absolute path (`/home/pi/...`) into the file. The commands below expand `$HOME` once when they create the files.
+### B3 — Manual install (only if you are not cloning this repo)
 
 ```bash
 mkdir -p "$HOME/bin"
@@ -255,17 +191,7 @@ while true; do
 done
 EOF
 chmod +x "$HOME/bin/prayer-kiosk.sh"
-```
 
-Confirm the absolute path was written (should show `/home/YOURUSER/...`, not `$HOME`):
-
-```bash
-head -n 8 "$HOME/bin/prayer-kiosk.sh"
-```
-
-#### B2.2 Autostart on desktop login (works on current Pi OS)
-
-```bash
 mkdir -p "$HOME/.config/autostart"
 cat > "$HOME/.config/autostart/prayer-times-kiosk.desktop" <<EOF
 [Desktop Entry]
@@ -276,24 +202,10 @@ Exec=$HOME/bin/prayer-kiosk.sh
 Terminal=false
 X-GNOME-Autostart-enabled=true
 EOF
-```
 
-Check that `Exec=` is absolute:
-
-```bash
-grep '^Exec=' "$HOME/.config/autostart/prayer-times-kiosk.desktop"
-# expect: Exec=/home/pi/bin/prayer-kiosk.sh   (your username, not $HOME)
-```
-
-#### B2.3 labwc autostart (Bookworm / Trixie — usually required)
-
-Current Raspberry Pi OS often starts apps from `~/.config/labwc/autostart`, not only the `.desktop` file. Write an absolute path here too:
-
-```bash
 mkdir -p "$HOME/.config/labwc"
-# Drop any old offline / broken kiosk lines
 if [[ -f "$HOME/.config/labwc/autostart" ]]; then
-  grep -vE 'start-kiosk\.sh|prayer-kiosk\.sh|start-online-kiosk\.sh|# prayer-times-kiosk' \
+  grep -vE 'prayer-kiosk\.sh|start-online-kiosk\.sh|# prayer-times-kiosk' \
     "$HOME/.config/labwc/autostart" > /tmp/labwc-autostart.clean || true
   mv /tmp/labwc-autostart.clean "$HOME/.config/labwc/autostart"
 fi
@@ -304,18 +216,18 @@ fi
   echo "$HOME/bin/prayer-kiosk.sh >>$HOME/prayer-times-kiosk.log 2>&1 &"
 } >> "$HOME/.config/labwc/autostart"
 chmod +x "$HOME/.config/labwc/autostart"
+
+grep '^Exec=' "$HOME/.config/autostart/prayer-times-kiosk.desktop"
+grep prayer-kiosk "$HOME/.config/labwc/autostart"
+sudo reboot
 ```
 
-Confirm:
+### B4 — Uninstall / stop autostart
 
 ```bash
-grep prayer-kiosk "$HOME/.config/labwc/autostart"
-# expect a /home/.../bin/prayer-kiosk.sh line, not $HOME
+cd ~/home_prayer_times_display
+./scripts/pi-kiosk/uninstall.sh
 ```
-
-#### B2.4 Configure Settings once
-
-Open the kiosk, hold top-left → Settings → set that house’s location → Save. Settings are stored in the Chromium profile folder above.
 
 ---
 
@@ -445,18 +357,19 @@ Date installed: ________________
 Pi username: ___________________
 Hostname: ______________________
 
-Display mode:  [ ] B1 offline local   [ ] B2 Vercel URL
-Display URL / path: ________________________________
+Display URL: https://home-prayer-times-display.vercel.app
 
 Lat: ____________   Lng: ____________
 Timezone: __________________________
 Calc method: ________  Asr: ________
+Language: ________
 
 Adhan installed: [ ] yes
 Adhan method matches display: [ ] yes
 Speakers tested: [ ] yes
 Auto-login: [ ] yes
 Screen blanking off: [ ] yes
+Wi‑Fi stays on: [ ] yes
 Reboot test OK: [ ] yes
 Night / sleep mode configured: [ ] yes
 ```
@@ -472,16 +385,20 @@ Night / sleep mode configured: [ ] yes
 whoami
 echo $HOME
 
-# See desktop autostart entry
+# See desktop + labwc autostart
 cat ~/.config/autostart/prayer-times-kiosk.desktop
+grep -E 'prayer-kiosk|start-online' ~/.config/labwc/autostart
 
-# Restart offline kiosk by hand
-~/home_prayer_times_display/scripts/pi-kiosk/start-kiosk.sh
+# Restart online kiosk by hand (from the Pi desktop, not plain SSH)
+~/home_prayer_times_display/scripts/pi-kiosk/start-online-kiosk.sh
+# or:
+$HOME/bin/prayer-kiosk.sh
 
-# Rebuild display after a git pull
-cd ~/home_prayer_times_display
-git pull
-npm run kiosk:build
+# Stop kiosk
+~/home_prayer_times_display/scripts/pi-kiosk/stop-kiosk.sh
+
+# Log
+tail -n 50 ~/prayer-times-kiosk.log
 
 # Adhan schedule
 crontab -l
@@ -500,25 +417,25 @@ amixer scontrols
 
 | Problem | What to try |
 | --- | --- |
-| `Missing X server or $DISPLAY` in the log | Installer was run over SSH with no desktop. Enable **Desktop Autologin**, `sudo reboot`. Or pull latest scripts and re-run `./scripts/pi-kiosk/install.sh`. Stop the loop: `scripts/pi-kiosk/stop-kiosk.sh` |
+| `Missing X server or $DISPLAY` in the log | Installer was run over SSH with no desktop. Enable **Desktop Autologin**, `sudo reboot`. Stop the loop: `scripts/pi-kiosk/stop-kiosk.sh` |
 | Black screen / no kiosk after reboot | Confirm **Desktop Autologin**; check `~/.config/autostart/…desktop` and `~/.config/labwc/autostart`; `tail ~/prayer-times-kiosk.log` |
-| Browser opens then closes | Run `start-kiosk.sh` **from the Pi desktop** (not plain SSH) and read errors; ensure Chromium is installed |
+| Browser opens then closes | Run `start-online-kiosk.sh` **from the Pi desktop** (not plain SSH); ensure Chromium is installed |
 | Ctrl+W / Alt+F4 reopens the browser | Expected — the kiosk auto-restarts. Use Settings → **Exit to desktop** or `scripts/pi-kiosk/stop-kiosk.sh` |
-| Need Wi‑Fi / desktop while kiosk is open | Settings → **Exit to desktop**, then use the Wi‑Fi icon; reboot or run `start-kiosk.sh` to return |
+| Need Wi‑Fi / desktop while kiosk is open | Settings → **Exit to desktop**, then use the Wi‑Fi icon; reboot or run `start-online-kiosk.sh` to return |
 | Screen goes dark | `raspi-config` → Screen Blanking → No |
 | Wrong prayer times | Match lat/lng/method/Asr in display Settings; for adhan re-run `updateAzaanTimers.py` with the same values |
 | No adhan sound | Check speaker output device; `mpv` a test file; run `./playAzaan.sh` manually; confirm `crontab -l` |
 | Cron times wrong after move | Re-run `./updateAzaanTimers.py --lat … --lng … --method …` |
 | Online kiosk blank | Pi needs internet; open the Vercel URL in a normal browser first |
 | Username / paths wrong | Replace `/home/pi` with `echo $HOME` |
-| Reboot never opens Vercel | `.desktop` / labwc still have literal `$HOME` (does not expand). Re-run B1.7 `install-online.sh`, or rewrite autostart with absolute `/home/USER/...` paths and `grep Exec=` / `grep prayer-kiosk` to confirm |
+| Reboot never opens Vercel | `.desktop` / labwc still have literal `$HOME` (does not expand). Re-run `./scripts/pi-kiosk/install-online.sh`, then `grep '^Exec='` / `grep prayer-kiosk` — paths must be `/home/USER/...` |
 
 ---
 
 ## Suggested order for a new house
 
 1. Part A — flash, update, auto-login, blanking off, packages  
-2. Part B1 (or B2) — prayer display kiosk + Settings for that house  
+2. Part B — online Vercel kiosk + Settings for that house  
 3. Part C — adhan with the **same** lat/lng/method  
 4. Part D — fill the checklist, reboot twice, test one manual adhan play  
 

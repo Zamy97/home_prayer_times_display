@@ -148,54 +148,31 @@ Deploy with Vercel; the SPA will serve correctly.
 
 ## Raspberry Pi setup (display + adhan)
 
-**Full step-by-step for Pi 4 (kiosk + [Zamy97/adhan](https://github.com/Zamy97/adhan)):** see **[PI-SETUP.md](./PI-SETUP.md)**.
+**Full step-by-step for Pi 4 (online kiosk + [Zamy97/adhan](https://github.com/Zamy97/adhan)):** see **[PI-SETUP.md](./PI-SETUP.md)**.
 
-That guide covers:
+That guide covers flashing Raspberry Pi OS, auto-login, the hosted Chromium kiosk, adhan cron, and a per-house checklist.
 
-- Flashing Raspberry Pi OS, auto-login, screen blanking
-- Offline local kiosk (`scripts/pi-kiosk/`) or online Chromium kiosk ([official kiosk tutorial](https://www.raspberrypi.com/tutorials/how-to-use-a-raspberry-pi-in-kiosk-mode/))
-- Adhan clock cron install and per-house lat/lng checklist
+### Quick online kiosk
 
-### Quick offline kiosk (short version)
-
-1. Install **Raspberry Pi OS with Desktop** and enable desktop auto-login.
-2. Clone this project onto the Pi while it has internet.
-3. In a Pi terminal:
+1. Install **Raspberry Pi OS with Desktop**, enable desktop auto-login, keep Wi‑Fi on.
+2. On the Pi:
 
 ```bash
+cd ~
+git clone https://github.com/Zamy97/home_prayer_times_display.git
 cd ~/home_prayer_times_display
-chmod +x scripts/pi-kiosk/*.sh scripts/pi-kiosk/serve.py
-./scripts/pi-kiosk/install.sh
-```
-
-The installer installs missing packages, builds the app, and adds desktop + labwc autostart. Chromium opens `http://127.0.0.1:4173/` in kiosk mode after a **desktop** login (if you installed over SSH, reboot with Desktop Autologin enabled — Chromium cannot start without a display).
-
-That local Python server (`serve.py` on port 4173) starts with the kiosk on desktop login and stops when you exit/uninstall the kiosk — it is not a separate always-on system service.
-
-Dedicated Chromium profile: `~/.config/prayer-times-kiosk/chromium` (settings persist across reboots).
-
-Before taking the Pi offline: hold the **top-left** corner ~1.8s → Settings → set the house city/coords → Save → reboot once with Wi‑Fi off to confirm.
-
-To remove autostart (and stop the local server from coming back):
-
-```bash
-./scripts/pi-kiosk/uninstall.sh
-```
-
-### Switch offline → online later
-
-If the Pi now has internet and you want the hosted site instead of `http://127.0.0.1:4173/`:
-
-```bash
-cd ~/home_prayer_times_display
-git pull
+chmod +x scripts/pi-kiosk/*.sh
 ./scripts/pi-kiosk/install-online.sh
 sudo reboot
 ```
 
-That uninstalls the offline autostart (including the labwc leftover that usually keeps the local kiosk running) and writes **absolute** `/home/...` paths into `.desktop` + labwc (literal `$HOME` in those files often fails on reboot). Opens [home-prayer-times-display.vercel.app](https://home-prayer-times-display.vercel.app). Keep Wi‑Fi on and re-enter Settings once — online uses a different Chromium profile.
+Chromium opens [home-prayer-times-display.vercel.app](https://home-prayer-times-display.vercel.app) full-screen. Autostart uses **absolute** `/home/...` paths (literal `$HOME` in `.desktop` / labwc often fails after reboot). Hold top-left → Settings once for that house.
 
-Live hosted URL: https://home-prayer-times-display.vercel.app
+To remove autostart:
+
+```bash
+./scripts/pi-kiosk/uninstall.sh
+```
 
 ---
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Switch this Pi from the offline local kiosk (B1) to the hosted URL (B2).
-# Safe to re-run. Removes leftover B1 autostart (including labwc) first.
+# Install the hosted Vercel URL kiosk (online).
+# Safe to re-run. Clears leftover autostart (including labwc) first.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
