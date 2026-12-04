@@ -191,14 +191,14 @@ app-settings .lookRows {
 
 app-settings .lookRow {
   display: grid;
-  grid-template-columns: 44px repeat(2, minmax(0, 1fr));
-  gap: 6px 8px;
-  align-items: end;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  align-items: stretch;
 }
 
 app-settings .displayGroup--full .lookRow--with-hourly,
 app-settings .displayGroup--simple .lookRow--with-hourly {
-  grid-template-columns: 44px repeat(3, minmax(0, 1fr));
+  grid-template-columns: 1fr;
 }
 
 app-settings .lookRowLabel {
@@ -207,7 +207,7 @@ app-settings .lookRowLabel {
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--muted);
-  padding-bottom: 6px;
+  padding-bottom: 0;
 }
 
 app-settings .displayGroup--sizes {
