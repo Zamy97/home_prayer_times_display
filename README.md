@@ -148,9 +148,9 @@ Deploy with Vercel; the SPA will serve correctly.
 
 ## Raspberry Pi setup (display + adhan)
 
-**Full step-by-step for Pi 4 (Chromium kiosk → Vercel + [Zamy97/adhan](https://github.com/Zamy97/adhan)):** see **[PI-SETUP.md](./PI-SETUP.md)**.
+**Full step-by-step for Pi 4 (kiosk + [Zamy97/adhan](https://github.com/Zamy97/adhan)):** see **[PI-SETUP.md](./PI-SETUP.md)**.
 
-No need to clone this repo on the Pi. Part B writes a small `~/bin/prayer-kiosk.sh` that opens [home-prayer-times-display.vercel.app](https://home-prayer-times-display.vercel.app) in Chromium kiosk mode, with absolute `/home/...` paths in `.desktop` + labwc autostart.
+That guide covers flashing Raspberry Pi OS, Chromium kiosk to [home-prayer-times-display.vercel.app](https://home-prayer-times-display.vercel.app), adhan cron, and a per-house checklist.
 
 ---
 
