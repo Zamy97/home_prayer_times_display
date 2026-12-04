@@ -104,12 +104,21 @@ app-home.layout-portrait .content > .grid {
   border-left: none;
   border-top: none;
   border-bottom: 4px solid var(--navy);
-  grid-template-columns: 0.9fr 1.35fr;
+  /*
+   * Left/right shift (same setting as landscape): positive --prayer-shift
+   * gives more width to Starts / Iqamah; negative gives more to the name column.
+   */
+  --portrait-name-share: clamp(26%, calc(40% - (var(--prayer-shift) * 0.55)), 52%);
+  grid-template-columns: minmax(0, var(--portrait-name-share)) minmax(0, 1fr);
   grid-template-rows: repeat(5, minmax(0, 1fr));
 }
 
 app-home.layout-portrait .content > .grid.grid--iqamah {
-  grid-template-columns: 0.72fr 1fr 1fr;
+  --portrait-name-share: clamp(18%, calc(28% - (var(--prayer-shift) * 0.45)), 38%);
+  grid-template-columns:
+    minmax(0, var(--portrait-name-share))
+    minmax(0, 1fr)
+    minmax(0, 1fr);
 }
 
 app-home.layout-portrait .grid.grid--iqamah .time {

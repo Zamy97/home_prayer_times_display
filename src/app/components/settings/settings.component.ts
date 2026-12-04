@@ -474,19 +474,32 @@ export class SettingsComponent implements OnInit {
   }
 
   /**
-   * Slider is Left → Right on the board. When the clock is on the left,
-   * dragging left widens the prayer grid (it slides toward the clock).
+   * Slider is Left → Right on the board.
+   * Landscape: when the clock is on the left, dragging left widens the prayer grid.
+   * Portrait: no side-by-side clock, so Left/Right maps straight to column balance.
    */
   get prayerShiftSlider(): number {
+    if (this.isPortraitBoard()) return this.prayerPanelShift;
     return this.panelLeft ? -this.prayerPanelShift : this.prayerPanelShift;
   }
 
   onPrayerShiftSlider(raw: number | string): void {
     const n = Number(raw);
     if (!Number.isFinite(n)) return;
-    const towardClock = this.panelLeft ? -n : n;
-    this.prayerPanelShift = normalizePrayerPanelShift(towardClock);
+    if (this.isPortraitBoard()) {
+      this.prayerPanelShift = normalizePrayerPanelShift(n);
+    } else {
+      const towardClock = this.panelLeft ? -n : n;
+      this.prayerPanelShift = normalizePrayerPanelShift(towardClock);
+    }
     this.pushPrayerShiftPreview();
+  }
+
+  /** Portrait (or auto + device portrait): shift adjusts prayer columns, not clock share. */
+  private isPortraitBoard(): boolean {
+    if (this.screenLayout === 'portrait') return true;
+    if (this.screenLayout === 'landscape') return false;
+    return typeof window !== 'undefined' && window.matchMedia('(orientation: portrait)').matches;
   }
 
   resetPrayerPanelShift(): void {
