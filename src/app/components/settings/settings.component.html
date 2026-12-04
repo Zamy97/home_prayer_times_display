@@ -124,7 +124,7 @@
           </select>
         </label>
 
-        <div class="displayGrid displayGrid--3">
+        <div class="displayGrid displayGrid--2">
           <label class="field">
             <span class="label">Iqamah state</span>
             <select
@@ -152,19 +152,20 @@
               <option *ngFor="let city of mosqueIqamahCities" [ngValue]="city">{{ city }}</option>
             </select>
           </label>
-          <label class="field">
-            <span class="label">Mosque iqamah</span>
-            <select
-              class="input"
-              [(ngModel)]="mosqueIqamahSource"
-              name="mosqueIqamahSource"
-              title="Posted iqamah for the third column. Home adhan stays calculated. Off hides the column."
-              [disabled]="!mosqueIqamahCity"
-            >
-              <option *ngFor="let option of mosqueIqamahOptions" [ngValue]="option.value">{{ option.label }}</option>
-            </select>
-          </label>
         </div>
+
+        <label class="field">
+          <span class="label">Mosque iqamah</span>
+          <select
+            class="input"
+            [(ngModel)]="mosqueIqamahSource"
+            name="mosqueIqamahSource"
+            title="Posted iqamah for the third column. Home adhan stays calculated. Off hides the column."
+            [disabled]="!mosqueIqamahCity"
+          >
+            <option *ngFor="let option of mosqueIqamahOptions" [ngValue]="option.value">{{ option.label }}</option>
+          </select>
+        </label>
       </div>
     </section>
 

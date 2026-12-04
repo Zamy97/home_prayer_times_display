@@ -563,6 +563,7 @@ app-settings .label {
   font-weight: 600;
   font-size: var(--settings-label);
   color: var(--text);
+  white-space: nowrap;
 }
 
 app-settings .input {
@@ -575,6 +576,7 @@ app-settings .input {
   background: rgba(255, 255, 255, 0.82);
   font-size: var(--settings-input);
   color: var(--text);
+  text-overflow: ellipsis;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
 }
 
