@@ -288,7 +288,7 @@ export class HomeComponent implements OnInit {
   /** Soft weather overlay from the latest reading (gated by settings). */
   private weatherEffectRaw: WeatherEffect = 'none';
   get weatherEffect(): WeatherEffect {
-    return this.settings.weatherEffects === false ? 'none' : this.weatherEffectRaw;
+    return this.settings.weatherEffects ? this.weatherEffectRaw : 'none';
   }
 
   /** 'loading' while requesting location, null when idle, message when error */

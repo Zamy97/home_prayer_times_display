@@ -26,7 +26,7 @@ describe('HomeComponent', () => {
     nightMode: 'off',
     sleepMode: 'off',
     prayerBanAlert: true,
-    weatherEffects: true,
+    weatherEffects: false,
     sleepModeScale: { clock: 1, clockDouble: 1, facts: 1, labels: 1 },
     screenLayout: 'landscape',
     displayLanguage: 'en',

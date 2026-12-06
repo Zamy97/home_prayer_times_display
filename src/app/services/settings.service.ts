@@ -582,7 +582,7 @@ const DEFAULT_SETTINGS: PrayerSettings = {
   nightMode: 'off',
   sleepMode: 'off',
   prayerBanAlert: true,
-  weatherEffects: true,
+  weatherEffects: false,
   sleepModeScale: { ...DEFAULT_SLEEP_MODE_SCALE },
   screenLayout: 'auto',
   displayLanguage: 'en',
@@ -898,7 +898,7 @@ export class SettingsService {
       sleepMode: resolveSleepModeOption(parsed),
       // Default on for existing installs that never had this key.
       prayerBanAlert: parsed.prayerBanAlert !== false,
-      weatherEffects: parsed.weatherEffects !== false,
+      weatherEffects: parsed.weatherEffects === true,
       sleepModeScale: resolveSleepModeScale(parsed),
       screenLayout: isScreenLayout(parsed.screenLayout)
         ? parsed.screenLayout
