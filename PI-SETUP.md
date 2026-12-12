@@ -58,7 +58,51 @@ sudo apt full-upgrade -y
 sudo reboot
 ```
 
-### A3. Auto-login + no screen blanking
+### A3. Save Wi‑Fi (setup network + house network)
+
+Bookworm / Trixie uses NetworkManager (`nmcli`). Save **both** networks so the Pi can come online while you set it up at home, then auto-join the house Wi‑Fi when it boots there.
+
+Replace the house placeholders with that family’s SSID and password. Your setup Wi‑Fi is already filled in.
+
+```bash
+# See what’s nearby (optional)
+nmcli device wifi list
+
+# Setup Wi‑Fi (your place — for configuring the Pi)
+sudo nmcli connection delete 'Free_Palestine_2G' 2>/dev/null || true
+sudo nmcli connection add type wifi con-name 'Free_Palestine_2G' ifname wlan0 ssid 'Free_Palestine_2G'
+sudo nmcli connection modify 'Free_Palestine_2G' \
+  wifi-sec.key-mgmt wpa-psk \
+  wifi-sec.psk 'Allahistheonly1' \
+  connection.autoconnect yes \
+  connection.autoconnect-priority 10
+sudo nmcli connection up 'Free_Palestine_2G'
+
+# House Wi‑Fi — replace HOUSE_WIFI_NAME and HOUSE_WIFI_PASSWORD
+# (OK to save even if that network is not in range yet)
+sudo nmcli connection delete 'HOUSE_WIFI_NAME' 2>/dev/null || true
+sudo nmcli connection add type wifi con-name 'HOUSE_WIFI_NAME' ifname wlan0 ssid 'HOUSE_WIFI_NAME'
+sudo nmcli connection modify 'HOUSE_WIFI_NAME' \
+  wifi-sec.key-mgmt wpa-psk \
+  wifi-sec.psk 'HOUSE_WIFI_PASSWORD' \
+  connection.autoconnect yes \
+  connection.autoconnect-priority 20
+```
+
+House network gets **priority 20** so it wins when both are visible. After reboot at their house it should join automatically.
+
+Check:
+
+```bash
+nmcli device status
+nmcli connection show
+```
+
+**Example** (their house was `HOME-2065` / `chase1608finish`): use those strings in place of `HOUSE_WIFI_NAME` / `HOUSE_WIFI_PASSWORD`.
+
+You can still set Wi‑Fi in Raspberry Pi Imager (A1) for first boot; this step is for saving both networks on a running Pi.
+
+### A4. Auto-login + no screen blanking
 
 ```bash
 sudo raspi-config
@@ -72,7 +116,7 @@ Then:
 
 These match the usual kiosk prep from the [Raspberry Pi kiosk tutorial](https://www.raspberrypi.com/tutorials/how-to-use-a-raspberry-pi-in-kiosk-mode/).
 
-### A4. Install base tools
+### A5. Install base tools
 
 ```bash
 sudo apt install -y git chromium mpv
@@ -388,13 +432,14 @@ amixer scontrols
 | No adhan sound | Check speaker output device; `mpv` a test file; run `./playAzaan.sh` manually; confirm `crontab -l` |
 | Cron times wrong after move | Re-run `./updateAzaanTimers.py --lat … --lng … --method …` |
 | Online kiosk blank | Pi needs internet; open the Vercel URL in a normal browser first |
+| No Wi‑Fi after move | Confirm house SSID/password in `nmcli connection show`; re-run A3 with the correct `HOUSE_WIFI_*` values |
 | Username / paths wrong | Replace `/home/pi` with your real home (`echo $HOME`) |
 
 ---
 
 ## Suggested order for a new house
 
-1. Part A — flash, update, auto-login, blanking off, packages  
+1. Part A — flash, update, **Wi‑Fi (setup + house)**, auto-login, blanking off, packages  
 2. Part B — Chromium kiosk to the Vercel URL + Settings for that house  
 3. Part C — adhan with the **same** lat/lng/method  
 4. Part D — fill the checklist, reboot twice, test one manual adhan play  
