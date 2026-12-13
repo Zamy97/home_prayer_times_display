@@ -162,87 +162,40 @@ pi
 
 If you see something else (e.g. `akhtar` / `/home/akhtar`), use that path instead of `/home/pi` in every command and in the script below.
 
-### B2. Create a start script
+### B2. Install the start script (from GitHub — do not hand-edit)
+
+Updating docs on GitHub does **not** change the Pi. Every reboot runs **whatever file is already on disk** at `/home/pi/bin/prayer-kiosk.sh`. Re-download that file whenever kiosk flags change:
 
 ```bash
 mkdir -p /home/pi/bin
-nano /home/pi/bin/prayer-kiosk.sh
-```
-
-Paste **exactly** (do not change the Chromium flags):
-
-```bash
-#!/usr/bin/env bash
-set -euo pipefail
-
-URL="https://home-prayer-times-display.vercel.app/"
-CONFIG_DIR="/home/pi/.config/prayer-times-kiosk-online"
-PROFILE_DIR="$CONFIG_DIR/chromium"
-LOCK_FILE="$CONFIG_DIR/kiosk.lock"
-LOG_FILE="/home/pi/prayer-times-kiosk.log"
-mkdir -p "$CONFIG_DIR" "$PROFILE_DIR"
-
-# Only one kiosk loop (.desktop + labwc can both fire — without this, Chromium fights itself and the site “flashes”).
-exec 9>"$LOCK_FILE"
-if ! flock -n 9; then
-  echo "Kiosk already running." | tee -a "$LOG_FILE"
-  exit 0
-fi
-
-# Drop stale locks after a crash / hard power-off
-rm -f "$PROFILE_DIR/Singleton"* 2>/dev/null || true
-
-if command -v chromium >/dev/null 2>&1; then
-  CHROMIUM=chromium
-else
-  CHROMIUM=chromium-browser
-fi
-
-# IMPORTANT Chromium flags (Pi Bookworm / Trixie):
-# - --kiosk as its own flag, then "$URL" separately — never --kiosk="$URL"
-#   (that opens Google New Tab instead of the prayer board).
-# - --disable-gpu — stops white / blank GPU crash loops.
-# - --disable-dev-shm-usage — stops crash loops when /dev/shm is too small
-#   (site loads, browser dies, while-loop restarts → looks like the page flashing).
-while true; do
-  echo "$(date -Iseconds) starting Chromium" >>"$LOG_FILE"
-  "$CHROMIUM" \
-    --kiosk \
-    --app="$URL" \
-    --user-data-dir="$PROFILE_DIR" \
-    --no-first-run \
-    --no-default-browser-check \
-    --disable-session-crashed-bubble \
-    --disable-infobars \
-    --disable-translate \
-    --disable-gpu \
-    --disable-dev-shm-usage \
-    --ozone-platform-hint=auto \
-    --autoplay-policy=no-user-gesture-required \
-    "$URL" || true
-  echo "$(date -Iseconds) Chromium exited; restarting in 3s" >>"$LOG_FILE"
-  sleep 3
-done
-```
-
-```bash
+curl -fsSL https://raw.githubusercontent.com/Zamy97/home_prayer_times_display/master/scripts/pi-kiosk/prayer-kiosk.sh \
+  -o /home/pi/bin/prayer-kiosk.sh
 chmod +x /home/pi/bin/prayer-kiosk.sh
 ```
 
-**Smoke-test before autostart** (from a desktop terminal, or RPi Connect / SSH with display set):
+**Verify the fixed flags are actually on this Pi** (all three must print):
+
+```bash
+grep -E 'disable-dev-shm-usage|disable-gpu|flock' /home/pi/bin/prayer-kiosk.sh
+```
+
+If `grep` shows nothing, the old script is still what reboots will run — re-run the `curl` above.
+
+The script includes: separate `--kiosk` + URL (not `--kiosk="$URL"`), `--disable-gpu`, `--disable-dev-shm-usage`, a flock so `.desktop` + labwc cannot start two Chromiums, X11 ozone on X sessions, and a restart log at `/home/pi/prayer-times-kiosk.log`.
+
+**Smoke-test before relying on autostart** (desktop terminal, or RPi Connect / SSH):
 
 ```bash
 export DISPLAY=:0
 export XDG_RUNTIME_DIR=/run/user/$(id -u)
 pkill -f prayer-kiosk || true
+pkill -f 'start-online-kiosk' || true
 pkill -f chromium || true
-# One-shot (no restart loop) — if THIS stays up, the site is fine and the old script was crash-looping
-chromium --disable-gpu --disable-dev-shm-usage --user-data-dir=/tmp/prayer-test --no-first-run --kiosk https://home-prayer-times-display.vercel.app/
-# Ctrl+C when stable, then:
+# Confirm the file on disk is the new one, then:
 /home/pi/bin/prayer-kiosk.sh
 ```
 
-You should see the prayer board full-screen and **stay** there (not Google New Tab, not flashing). Ctrl+C when confirmed, then continue.
+You should see the prayer board full-screen and **stay** there (not Google New Tab, not flashing). Ctrl+C when confirmed, then continue. Check `tail /home/pi/prayer-times-kiosk.log` — you want one “starting Chromium”, not a stream of “exited; restarting”.
 
 ### B3. Autostart on desktop login
 
@@ -265,17 +218,25 @@ X-GNOME-Autostart-enabled=true
 
 ### B4. labwc autostart (Bookworm / Trixie)
 
-Do this if after a reboot the desktop comes up but Chromium does **not** open by itself. On Bookworm/Trixie that is common — adding this line is safe even if B3 already works.
+Do this if after a reboot the desktop comes up but Chromium does **not** open by itself. On Bookworm/Trixie that is common — adding this line is safe even if B3 already works **as long as B2’s script has `flock`** (two starters, one Chromium).
 
 ```bash
 mkdir -p /home/pi/.config/labwc
-nano /home/pi/.config/labwc/autostart
+# Ensure only ONE kiosk line (remove old start-online-kiosk / duplicate prayer-kiosk lines)
+grep -nE 'prayer-kiosk|start-online-kiosk|start-kiosk' /home/pi/.config/labwc/autostart 2>/dev/null || true
 ```
 
-Add (one line):
+If that file has **more than one** kiosk line, edit it and keep a single:
 
 ```bash
 /home/pi/bin/prayer-kiosk.sh &
+```
+
+Also confirm the desktop entry points at the same file:
+
+```bash
+grep '^Exec=' /home/pi/.config/autostart/prayer-times-kiosk.desktop
+# must be: Exec=/home/pi/bin/prayer-kiosk.sh
 ```
 
 Then reboot:
@@ -284,7 +245,12 @@ Then reboot:
 sudo reboot
 ```
 
-After reboot, the prayer board should appear on the TV without any keyboard.
+After reboot, the prayer board should appear and **stay** (brief desktop→Chromium transition is normal; continuous flash is not). Confirm:
+
+```bash
+grep -E 'disable-dev-shm-usage|flock' /home/pi/bin/prayer-kiosk.sh
+tail -n 20 /home/pi/prayer-times-kiosk.log
+```
 
 ### B5. Configure Settings once
 
@@ -481,7 +447,7 @@ amixer scontrols
 | --- | --- |
 | Black screen / no kiosk after reboot | Confirm **Desktop Autologin**; check `.desktop` autostart **and** `~/.config/labwc/autostart` (B4) |
 | White / flashing blank Chromium | Script must include `--disable-gpu` and `--disable-dev-shm-usage`. Stop loops: `pkill -f prayer-kiosk; pkill -f chromium`, then re-run. One-shot test: `chromium --disable-gpu --disable-dev-shm-usage --user-data-dir=/tmp/t --no-first-run --kiosk https://home-prayer-times-display.vercel.app/` |
-| Prayer board loads but **keeps flashing / reloading** | Chromium is crashing; the `while` loop restarts it. Re-paste the B2 script (needs `--disable-dev-shm-usage` + flock). Then: `pkill -f prayer-kiosk; pkill -f chromium` and run the one-shot test above. If that stays solid, start `/home/pi/bin/prayer-kiosk.sh` once. Check `tail -n 30 /home/pi/prayer-times-kiosk.log` — many “exited; restarting” lines = crash loop. Also ensure only **one** autostart (B3 *or* B4 is enough; both is OK only with the flock in B2) |
+| Prayer board loads but **keeps flashing / reloading** (incl. after every reboot) | Reboot runs the **on-disk** script, not GitHub. Re-run B2 `curl` so `/home/pi/bin/prayer-kiosk.sh` has `--disable-dev-shm-usage` + `flock`, then `grep` to verify. Kill duplicates: `pkill -f prayer-kiosk; pkill -f start-online-kiosk; pkill -f chromium`. Check labwc for **two** kiosk lines. Log: `tail -n 30 /home/pi/prayer-times-kiosk.log` — many “exited; restarting” = Chromium crash loop |
 | Google New Tab instead of prayer board | Do **not** use `--kiosk="$URL"`. Use `--kiosk` then `"$URL"` as its own argument (and `--app="$URL"`). Re-paste the B2 script |
 | `Missing X server or $DISPLAY` | You started Chromium from SSH/Connect without a display. Use `export DISPLAY=:0` and `export XDG_RUNTIME_DIR=/run/user/$(id -u)`, or run from a desktop terminal |
 | Browser opens then closes | Run the script on the desktop/`DISPLAY=:0`; ensure `chromium` is installed (`chromium --version`) |
