@@ -169,7 +169,7 @@ mkdir -p /home/pi/bin
 nano /home/pi/bin/prayer-kiosk.sh
 ```
 
-Paste:
+Paste **exactly** (do not change the Chromium flags):
 
 ```bash
 #!/usr/bin/env bash
@@ -178,6 +178,8 @@ set -euo pipefail
 URL="https://home-prayer-times-display.vercel.app/"
 PROFILE_DIR="/home/pi/.config/prayer-times-kiosk-online/chromium"
 mkdir -p "$PROFILE_DIR"
+# Drop stale locks after a crash / hard power-off
+rm -f "$PROFILE_DIR/Singleton"* 2>/dev/null || true
 
 if command -v chromium >/dev/null 2>&1; then
   CHROMIUM=chromium
@@ -186,8 +188,12 @@ else
 fi
 
 while true; do
+  # IMPORTANT:
+  # - Use --kiosk as its own flag, then "$URL" as a separate argument.
+  #   Never write --kiosk="$URL" — Chromium ignores the site and opens Google New Tab.
+  # - --disable-gpu avoids a white / flashing blank screen on Bookworm & Trixie.
   "$CHROMIUM" \
-    --kiosk "$URL" \
+    --kiosk \
     --app="$URL" \
     --user-data-dir="$PROFILE_DIR" \
     --no-first-run \
@@ -195,8 +201,10 @@ while true; do
     --disable-session-crashed-bubble \
     --disable-infobars \
     --disable-translate \
+    --disable-gpu \
     --ozone-platform-hint=auto \
-    --autoplay-policy=no-user-gesture-required || true
+    --autoplay-policy=no-user-gesture-required \
+    "$URL" || true
   sleep 3
 done
 ```
@@ -204,6 +212,18 @@ done
 ```bash
 chmod +x /home/pi/bin/prayer-kiosk.sh
 ```
+
+**Smoke-test before autostart** (from a desktop terminal, or RPi Connect / SSH with display set):
+
+```bash
+export DISPLAY=:0
+export XDG_RUNTIME_DIR=/run/user/$(id -u)
+# Optional: confirm the site loads in a normal window first
+# chromium --disable-gpu --user-data-dir=/tmp/prayer-test --no-first-run https://home-prayer-times-display.vercel.app/
+/home/pi/bin/prayer-kiosk.sh
+```
+
+You should see the prayer board full-screen on the HDMI display (not Google New Tab, not a white flash). Ctrl+C when confirmed, then continue.
 
 ### B3. Autostart on desktop login
 
@@ -226,12 +246,14 @@ X-GNOME-Autostart-enabled=true
 
 ### B4. labwc autostart (Bookworm / Trixie)
 
+Do this if after a reboot the desktop comes up but Chromium does **not** open by itself. On Bookworm/Trixie that is common — adding this line is safe even if B3 already works.
+
 ```bash
 mkdir -p /home/pi/.config/labwc
 nano /home/pi/.config/labwc/autostart
 ```
 
-Add:
+Add (one line):
 
 ```bash
 /home/pi/bin/prayer-kiosk.sh &
@@ -242,6 +264,8 @@ Then reboot:
 ```bash
 sudo reboot
 ```
+
+After reboot, the prayer board should appear on the TV without any keyboard.
 
 ### B5. Configure Settings once
 
@@ -404,8 +428,17 @@ echo $HOME
 # See desktop autostart entry
 cat /home/pi/.config/autostart/prayer-times-kiosk.desktop
 
-# Restart kiosk by hand (from the Pi desktop, not plain SSH)
+# Restart kiosk by hand
+# From the Pi desktop terminal, OR from RPi Connect / SSH with:
+export DISPLAY=:0
+export XDG_RUNTIME_DIR=/run/user/$(id -u)
+pkill -f prayer-kiosk || true
+pkill -f chromium || true
 /home/pi/bin/prayer-kiosk.sh
+
+# Inspect kiosk script / labwc autostart
+cat /home/pi/bin/prayer-kiosk.sh
+cat /home/pi/.config/labwc/autostart
 
 # Adhan schedule
 crontab -l
@@ -424,14 +457,17 @@ amixer scontrols
 
 | Problem | What to try |
 | --- | --- |
-| Black screen / no kiosk after reboot | Confirm **Desktop Autologin**; check `/home/pi/.config/autostart/prayer-times-kiosk.desktop` and `/home/pi/.config/labwc/autostart` |
-| Browser opens then closes | Run `/home/pi/bin/prayer-kiosk.sh` **from the Pi desktop** (not plain SSH); ensure Chromium is installed |
+| Black screen / no kiosk after reboot | Confirm **Desktop Autologin**; check `.desktop` autostart **and** `~/.config/labwc/autostart` (B4) |
+| White / flashing blank Chromium | Script must include `--disable-gpu`. Stop loops: `pkill -f prayer-kiosk; pkill -f chromium`, then re-run the script. Confirm with a normal window: `chromium --disable-gpu --user-data-dir=/tmp/t --no-first-run https://home-prayer-times-display.vercel.app/` |
+| Google New Tab instead of prayer board | Do **not** use `--kiosk="$URL"`. Use `--kiosk` then `"$URL"` as its own argument (and `--app="$URL"`). Re-paste the B2 script |
+| `Missing X server or $DISPLAY` | You started Chromium from SSH/Connect without a display. Use `export DISPLAY=:0` and `export XDG_RUNTIME_DIR=/run/user/$(id -u)`, or run from a desktop terminal |
+| Browser opens then closes | Run the script on the desktop/`DISPLAY=:0`; ensure `chromium` is installed (`chromium --version`) |
 | Ctrl+W / Alt+F4 reopens the browser | Expected — the kiosk auto-restarts |
 | Screen goes dark | `raspi-config` → Screen Blanking → No |
 | Wrong prayer times | Match lat/lng/method/Asr in display Settings; for adhan re-run `updateAzaanTimers.py` with the same values |
 | No adhan sound | Check speaker output device; `mpv` a test file; run `./playAzaan.sh` manually; confirm `crontab -l` |
 | Cron times wrong after move | Re-run `./updateAzaanTimers.py --lat … --lng … --method …` |
-| Online kiosk blank | Pi needs internet; open the Vercel URL in a normal browser first |
+| Online kiosk blank / no network | `ping` / `curl -I` the Vercel URL; fix Wi‑Fi (A3) |
 | No Wi‑Fi after move | Confirm house SSID/password in `nmcli connection show`; re-run A3 with the correct `HOUSE_WIFI_*` values |
 | Username / paths wrong | Replace `/home/pi` with your real home (`echo $HOME`) |
 
