@@ -108,8 +108,10 @@ while true; do
     exit 0
   fi
 
+  # --kiosk and "$URL" must be separate args (never --kiosk="$URL").
+  # --disable-gpu / --disable-dev-shm-usage stop Pi crash-flash loops.
   "$CHROMIUM" \
-    --kiosk "$URL" \
+    --kiosk \
     --app="$URL" \
     --user-data-dir="$PROFILE_DIR" \
     --no-first-run \
@@ -117,9 +119,12 @@ while true; do
     --disable-session-crashed-bubble \
     --disable-infobars \
     --disable-translate \
+    --disable-gpu \
+    --disable-dev-shm-usage \
     --overscroll-history-navigation=0 \
     --autoplay-policy=no-user-gesture-required \
-    "${OZONE_ARGS[@]}" &
+    "${OZONE_ARGS[@]}" \
+    "$URL" &
   CHROMIUM_PID=$!
 
   while kill -0 "$CHROMIUM_PID" 2>/dev/null; do
