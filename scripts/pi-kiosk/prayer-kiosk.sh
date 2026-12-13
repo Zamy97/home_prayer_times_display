@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Canonical online Chromium kiosk for the hosted prayer board.
-# Safe under desktop .desktop + labwc (flock). Copy to ~/bin or curl from GitHub.
+# House kits use user `pi` — paths are hardcoded to /home/pi (no $HOME).
+# Safe under desktop .desktop + labwc (flock). Install via curl (see PI-SETUP.md).
 set -euo pipefail
 
 URL="${PRAYER_KIOSK_URL:-https://home-prayer-times-display.vercel.app/}"
-HOME_DIR="${HOME:-/home/pi}"
-CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME_DIR/.config}/prayer-times-kiosk-online"
+CONFIG_DIR="/home/pi/.config/prayer-times-kiosk-online"
 PROFILE_DIR="$CONFIG_DIR/chromium"
 LOCK_FILE="$CONFIG_DIR/kiosk.lock"
-LOG_FILE="${PRAYER_KIOSK_LOG:-$HOME_DIR/prayer-times-kiosk.log}"
+LOG_FILE="/home/pi/prayer-times-kiosk.log"
 
 mkdir -p "$CONFIG_DIR" "$PROFILE_DIR"
 
@@ -51,7 +51,7 @@ ensure_graphical_env() {
     done
     if [[ -S /tmp/.X11-unix/X0 ]]; then
       export DISPLAY=:0
-      export XAUTHORITY="${XAUTHORITY:-$HOME_DIR/.Xauthority}"
+      export XAUTHORITY="${XAUTHORITY:-/home/pi/.Xauthority}"
       export XDG_SESSION_TYPE=x11
       return 0
     fi

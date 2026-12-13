@@ -28,7 +28,7 @@ Use this every time you set up a new house so you do not have to dig up commands
 - Keyboard + mouse for the first setup (can remove later)
 - Wi‑Fi (kiosk loads the hosted site)
 
-**Note on username:** Commands use `/home/pi`. If your user is different, replace `/home/pi` with your home path (`echo $HOME`).
+**Username:** House kits assume user `pi` and paths under `/home/pi`. Do **not** use `$HOME` in `.desktop` / labwc lines — those do not expand it. The kiosk script is hardcoded to `/home/pi` as well.
 
 ---
 
@@ -142,25 +142,16 @@ mpv --version
 
 Chromium opens **https://home-prayer-times-display.vercel.app** full-screen on desktop login. Keep Wi‑Fi on.
 
-Paths below use `/home/pi`. If your username is different, replace `/home/pi` everywhere with the path from B1.
+Paths below are hardcoded to `/home/pi` (house default). Confirm once:
 
-### B1. Confirm user and home path
-
-Run these and check the output matches what you’ll type next:
+### B1. Confirm user is `pi`
 
 ```bash
 whoami
-echo $HOME
+# expect: pi
 ```
 
-Example for user `pi`:
-
-```text
-pi
-/home/pi
-```
-
-If you see something else (e.g. `akhtar` / `/home/akhtar`), use that path instead of `/home/pi` in every command and in the script below.
+If this image was created with a different username, flash again with user `pi`, or stop and adjust — do not sprinkle `$HOME` into autostart.
 
 ### B2. Install the start script (from GitHub — do not hand-edit)
 
@@ -406,9 +397,8 @@ Night / sleep mode configured: [ ] yes
 ## Useful commands (cheat sheet)
 
 ```bash
-# Who am I / home path
+# Who am I (expect: pi)
 whoami
-echo $HOME
 
 # See desktop autostart entry
 cat /home/pi/.config/autostart/prayer-times-kiosk.desktop
@@ -459,7 +449,7 @@ amixer scontrols
 | Cron times wrong after move | Re-run `./updateAzaanTimers.py --lat … --lng … --method …` |
 | Online kiosk blank / no network | `ping` / `curl -I` the Vercel URL; fix Wi‑Fi (A3) |
 | No Wi‑Fi after move | Confirm house SSID/password in `nmcli connection show`; re-run A3 with the correct `HOUSE_WIFI_*` values |
-| Username / paths wrong | Replace `/home/pi` with your real home (`echo $HOME`) |
+| Username / paths wrong | Kits expect user `pi` and `/home/pi`. Autostart must use absolute `/home/pi/...` paths — never `$HOME` |
 
 ---
 
