@@ -1,6 +1,7 @@
 /**
  * Cities with coordinates and timezone for the location dropdown.
- * Add more entries as needed; keep id stable for saved settings.
+ * House kits start with the Metro Detroit list; nationwide cities load from
+ * /assets/us-cities.json. Keep house city ids stable for saved settings.
  */
 export type City = {
   id: string;
@@ -13,7 +14,10 @@ export type City = {
   timezone: string;
 };
 
-export const CITIES: City[] = [
+/** Compact row: [id, cityName, state, lat, lng, timezone] */
+export type CityRow = [string, string, string, number, number, string];
+
+export const FALLBACK_CITIES: City[] = [
   { id: 'center-line-mi', name: 'Center Line, MI', cityName: 'Center Line', state: 'MI', lat: 42.485, lng: -83.0277, timezone: 'America/Detroit' },
   { id: 'warren-mi', name: 'Warren, MI', cityName: 'Warren', state: 'MI', lat: 42.5145, lng: -83.0147, timezone: 'America/Detroit' },
   { id: 'detroit-mi', name: 'Detroit, MI', cityName: 'Detroit', state: 'MI', lat: 42.3314, lng: -83.0458, timezone: 'America/Detroit' },
@@ -25,6 +29,40 @@ export const CITIES: City[] = [
   { id: 'farmington-hills-mi', name: 'Farmington Hills, MI', cityName: 'Farmington Hills', state: 'MI', lat: 42.4989, lng: -83.3677, timezone: 'America/Detroit' },
   { id: 'westland-mi', name: 'Westland, MI', cityName: 'Westland', state: 'MI', lat: 42.3242, lng: -83.4002, timezone: 'America/Detroit' },
 ];
+
+/** Live list used by Settings. Starts as the house fallback until nationwide cities load. */
+export let CITIES: City[] = FALLBACK_CITIES;
+
+export function setCities(cities: City[]): void {
+  CITIES = cities.length ? cities : FALLBACK_CITIES;
+}
+
+export function parseCityRows(rows: unknown): City[] {
+  if (!Array.isArray(rows)) return [];
+  const cities: City[] = [];
+  for (const row of rows) {
+    if (!Array.isArray(row) || row.length < 6) continue;
+    const [id, cityName, state, lat, lng, timezone] = row;
+    if (typeof id !== 'string' || !id.trim()) continue;
+    if (typeof cityName !== 'string' || !cityName.trim()) continue;
+    if (typeof state !== 'string' || !state.trim()) continue;
+    if (typeof lat !== 'number' || !Number.isFinite(lat)) continue;
+    if (typeof lng !== 'number' || !Number.isFinite(lng)) continue;
+    if (typeof timezone !== 'string' || !timezone.trim()) continue;
+    const trimmedName = cityName.trim();
+    const trimmedState = state.trim();
+    cities.push({
+      id: id.trim(),
+      name: `${trimmedName}, ${trimmedState}`,
+      cityName: trimmedName,
+      state: trimmedState,
+      lat,
+      lng,
+      timezone: timezone.trim(),
+    });
+  }
+  return cities;
+}
 
 /** Value for "Other (enter coordinates)" in the dropdown; no city selected. */
 export const OTHER_CITY_ID = '';

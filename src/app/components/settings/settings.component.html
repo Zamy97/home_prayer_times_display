@@ -30,6 +30,18 @@
             <option *ngFor="let state of locationStates" [ngValue]="state">{{ state }}</option>
           </select>
         </label>
+        @if (showLocationCitySearch) {
+          <label class="field">
+            <span class="label">Find city</span>
+            <input
+              class="input"
+              [(ngModel)]="locationCityQuery"
+              name="locationCityQuery"
+              placeholder="Type a city name"
+              [disabled]="!locationState"
+            />
+          </label>
+        }
         <label class="field">
           <span class="label">Location city</span>
           <select

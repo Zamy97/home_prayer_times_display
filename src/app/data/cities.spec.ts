@@ -1,8 +1,26 @@
-import { CITIES, citiesInState, cityStateOptions } from './cities';
+import {
+  CITIES,
+  FALLBACK_CITIES,
+  citiesInState,
+  cityStateOptions,
+  parseCityRows,
+  setCities,
+} from './cities';
 
 describe('city location filters', () => {
-  it('lists unique states', () => {
+  afterEach(() => {
+    setCities(FALLBACK_CITIES);
+  });
+
+  it('lists unique states from the current city list', () => {
     expect(cityStateOptions()).toEqual(['MI']);
+    setCities(
+      parseCityRows([
+        ['warren-mi', 'Warren', 'MI', 42.5145, -83.0147, 'America/Detroit'],
+        ['buffalo-ny', 'Buffalo', 'NY', 42.8864, -78.8784, 'America/New_York'],
+      ])
+    );
+    expect(cityStateOptions()).toEqual(['MI', 'NY']);
   });
 
   it('lists only cities in the chosen state', () => {
@@ -19,6 +37,24 @@ describe('city location filters', () => {
       'Troy',
       'Warren',
       'Westland',
+    ]);
+  });
+
+  it('parses compact nationwide city rows', () => {
+    const cities = parseCityRows([
+      ['buffalo-ny', 'Buffalo', 'NY', 42.8864, -78.8784, 'America/New_York'],
+      ['bad'],
+    ]);
+    expect(cities).toEqual([
+      {
+        id: 'buffalo-ny',
+        name: 'Buffalo, NY',
+        cityName: 'Buffalo',
+        state: 'NY',
+        lat: 42.8864,
+        lng: -78.8784,
+        timezone: 'America/New_York',
+      },
     ]);
   });
 });

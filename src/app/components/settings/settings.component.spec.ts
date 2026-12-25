@@ -5,6 +5,8 @@ import { of } from 'rxjs';
 
 import { SettingsComponent } from './settings.component';
 import { MosqueIqamahService } from '../../services/mosque-iqamah.service';
+import { CitiesService } from '../../services/cities.service';
+import { FALLBACK_CITIES, parseCityRows, setCities } from '../../data/cities';
 
 describe('SettingsComponent', () => {
   let component: SettingsComponent;
@@ -15,6 +17,15 @@ describe('SettingsComponent', () => {
       declarations: [SettingsComponent],
       imports: [FormsModule, RouterTestingModule],
       providers: [
+        {
+          provide: CitiesService,
+          useValue: {
+            load: () => of(FALLBACK_CITIES),
+            get snapshot() {
+              return FALLBACK_CITIES;
+            },
+          },
+        },
         {
           provide: MosqueIqamahService,
           useValue: {
@@ -37,9 +48,14 @@ describe('SettingsComponent', () => {
       ],
     }).compileComponents();
 
+    setCities(FALLBACK_CITIES);
     fixture = TestBed.createComponent(SettingsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    setCities(FALLBACK_CITIES);
   });
 
   it('should create', () => {
@@ -64,6 +80,22 @@ describe('SettingsComponent', () => {
     expect(component.lat).toBe('42.5145');
     expect(component.lng).toBe('-83.0147');
     expect(component.timezone).toBe('America/Detroit');
+  });
+
+  it('lists every loaded state and that state’s cities', () => {
+    setCities(
+      parseCityRows([
+        ['warren-mi', 'Warren', 'MI', 42.5145, -83.0147, 'America/Detroit'],
+        ['buffalo-ny', 'Buffalo', 'NY', 42.8864, -78.8784, 'America/New_York'],
+      ])
+    );
+    expect(component.locationStates).toEqual(['MI', 'NY']);
+    component.locationState = 'NY';
+    component.onLocationStateChange();
+    expect(component.locationCities.map((city) => city.cityName)).toEqual(['Buffalo']);
+    component.selectedCityId = 'buffalo-ny';
+    component.onCityChange();
+    expect(component.timezone).toBe('America/New_York');
   });
 
   it('offers city masjids only after a state and city are chosen', () => {

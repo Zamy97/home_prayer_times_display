@@ -1,6 +1,8 @@
-import { Component, ElementRef, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, DestroyRef, ElementRef, OnInit, ViewChild, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { PrayTimeMethod } from '../../lib/praytime';
 import { CITIES, OTHER_CITY_ID, citiesInState, cityStateOptions } from '../../data/cities';
+import { CitiesService } from '../../services/cities.service';
 import { GeoError, GeolocationService } from '../../services/geolocation.service';
 import {
   MosqueIqamahService,
@@ -49,6 +51,8 @@ type SizingStudio = 'clock' | 'prayer' | 'sleep';
 export class SettingsComponent implements OnInit {
   private readonly settingsService = inject(SettingsService);
   private readonly geolocation = inject(GeolocationService);
+  private readonly citiesService = inject(CitiesService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly mosqueIqamahService = inject(MosqueIqamahService);
 
   /** 'loading' while requesting, null when idle, message when error */
@@ -259,13 +263,23 @@ export class SettingsComponent implements OnInit {
   locationState = '';
   /** Selected city id, or OTHER_CITY_ID for manual coordinates */
   selectedCityId: string = OTHER_CITY_ID;
+  locationCityQuery = '';
+  private savedCityId: string = OTHER_CITY_ID;
+  private locationTouched = false;
 
   get locationStates(): string[] {
     return cityStateOptions();
   }
 
   get locationCities() {
-    return citiesInState(CITIES, this.locationState);
+    const cities = citiesInState(CITIES, this.locationState);
+    const query = this.locationCityQuery.trim().toLowerCase();
+    if (!query) return cities;
+    return cities.filter((city) => city.cityName.toLowerCase().includes(query));
+  }
+
+  get showLocationCitySearch(): boolean {
+    return citiesInState(CITIES, this.locationState).length > 40;
   }
   method: PrayTimeMethod = 'ISNA';
   asr: AsrMethod = 'Hanafi';
@@ -343,22 +357,39 @@ export class SettingsComponent implements OnInit {
     this.simpleDayBackground = s.simpleDayBackground ?? s.dayBackground ?? 'white';
     this.simpleNightBackground = s.simpleNightBackground ?? s.nightBackground ?? 'black';
     this.colorRotation = s.colorRotation ?? 'off';
-    const savedCityId = s.cityId ?? OTHER_CITY_ID;
-    const city = savedCityId !== OTHER_CITY_ID ? CITIES.find((c) => c.id === savedCityId) : null;
+    this.savedCityId = s.cityId ?? OTHER_CITY_ID;
+    this.applySavedLocation();
+    this.citiesService
+      .load()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        if (!this.locationTouched) this.applySavedLocation();
+      });
+  }
+
+  private applySavedLocation(): void {
+    const city =
+      this.savedCityId !== OTHER_CITY_ID ? CITIES.find((c) => c.id === this.savedCityId) : null;
     if (city) {
       this.selectedCityId = city.id;
       this.locationState = city.state;
       this.lat = String(city.lat);
       this.lng = String(city.lng);
       this.timezone = city.timezone;
-    } else {
-      this.selectedCityId = OTHER_CITY_ID;
+      return;
+    }
+    this.selectedCityId = OTHER_CITY_ID;
+    if (!this.locationState) {
       this.locationState = this.locationStates.includes('MI') ? 'MI' : this.locationStates[0] || '';
     }
   }
 
   onLocationStateChange(): void {
-    const stillInState = this.locationCities.some((city) => city.id === this.selectedCityId);
+    this.locationTouched = true;
+    this.locationCityQuery = '';
+    const stillInState = citiesInState(CITIES, this.locationState).some(
+      (city) => city.id === this.selectedCityId
+    );
     if (!stillInState && this.selectedCityId !== OTHER_CITY_ID) {
       this.selectedCityId = OTHER_CITY_ID;
       this.timezone = this.deviceTimezone;
@@ -366,6 +397,7 @@ export class SettingsComponent implements OnInit {
   }
 
   onCityChange(): void {
+    this.locationTouched = true;
     if (this.selectedCityId === OTHER_CITY_ID) {
       this.timezone = this.deviceTimezone;
       return;
@@ -379,6 +411,7 @@ export class SettingsComponent implements OnInit {
   }
 
   useMyLocation(): void {
+    this.locationTouched = true;
     this.geoStatus = 'loading';
     this.geolocation.getCurrentPosition().subscribe({
       next: (pos) => {
