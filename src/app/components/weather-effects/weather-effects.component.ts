@@ -19,8 +19,12 @@ type SnowFlake = {
   size: number;
   delay: number;
   duration: number;
-  jiggleDelay: number;
-  jiggleDuration: number;
+  wind: number;
+  sway: number;
+  swayDelay: number;
+  swayDuration: number;
+  spinDuration: number;
+  spinDir: 1 | -1;
   image: number;
 };
 
@@ -45,16 +49,23 @@ type CloudPuff = {
 function snowFlakes(count: number): SnowFlake[] {
   return Array.from({ length: count }, (_, i) => {
     const size = 0.38 + Math.random() * 0.65;
-    const duration = 14 + Math.random() * 16 * (1.15 - size);
+    const duration = 14 + Math.random() * 14 * (1.15 - size);
+    const swayDuration = 3.2 + Math.random() * 3.6;
     return {
       i,
       // Spread across the full board so flakes aren’t clustered.
-      left: (i / count) * 108 - 4 + (Math.random() * 6 - 3),
+      left: (i / count) * 106 - 3 + (Math.random() * 6 - 3),
       size,
       delay: -Math.random() * duration,
       duration,
-      jiggleDelay: -Math.random() * 14,
-      jiggleDuration: 9 + Math.random() * 11,
+      // Subtle, mostly-consistent breeze drift over the full fall.
+      wind: -12 + Math.random() * 52,
+      // Gentle sinusoidal sway (in px) instead of a wide linear slide.
+      sway: 10 + Math.random() * 16,
+      swayDelay: -Math.random() * swayDuration,
+      swayDuration,
+      spinDuration: 14 + Math.random() * 18,
+      spinDir: Math.random() < 0.5 ? -1 : 1,
       image: 1 + Math.floor(Math.random() * 3),
     };
   });
@@ -162,15 +173,20 @@ function rainDrops(count: number): RainDrop[] {
               [style.--left]="f.left"
               [style.--delay]="f.delay + 's'"
               [style.--dur]="f.duration + 's'"
+              [style.--wind]="f.wind + 'px'"
             >
               <span
                 class="jiggle"
                 [style.--size]="f.size"
-                [style.--jdelay]="f.jiggleDelay + 's'"
-                [style.--jdur]="f.jiggleDuration + 's'"
+                [style.--sway]="f.sway + 'px'"
+                [style.--sdelay]="f.swayDelay + 's'"
+                [style.--sdur]="f.swayDuration + 's'"
               >
                 <span
                   class="crystal"
+                  [style.--size]="f.size"
+                  [style.--spindur]="f.spinDuration + 's'"
+                  [style.--spindir]="f.spinDir"
                   [style.background-image]="'url(/assets/weather-effects/snow' + f.image + '.png)'"
                 ></span>
               </span>
