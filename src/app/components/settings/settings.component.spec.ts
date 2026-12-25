@@ -74,12 +74,18 @@ describe('SettingsComponent', () => {
     expect(component.locationCities.map((city) => city.cityName)).toContain('Warren');
     expect(component.locationCities.map((city) => city.cityName)).toContain('Sterling Heights');
 
-    component.selectedCityId = 'warren-mi';
-    component.onCityChange();
+    component.selectLocationCity('warren-mi');
 
     expect(component.lat).toBe('42.5145');
     expect(component.lng).toBe('-83.0147');
     expect(component.timezone).toBe('America/Detroit');
+    expect(component.locationCityFieldValue).toBe('Warren');
+  });
+
+  it('filters the city list as the city name is typed', () => {
+    component.openLocationCityList();
+    component.onLocationCityQuery('war');
+    expect(component.locationCities.map((city) => city.cityName)).toEqual(['Warren']);
   });
 
   it('lists every loaded state and that state’s cities', () => {
@@ -93,8 +99,7 @@ describe('SettingsComponent', () => {
     component.locationState = 'NY';
     component.onLocationStateChange();
     expect(component.locationCities.map((city) => city.cityName)).toEqual(['Buffalo']);
-    component.selectedCityId = 'buffalo-ny';
-    component.onCityChange();
+    component.selectLocationCity('buffalo-ny');
     expect(component.timezone).toBe('America/New_York');
   });
 

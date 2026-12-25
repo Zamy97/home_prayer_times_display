@@ -1,4 +1,4 @@
-import { Component, DestroyRef, ElementRef, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, DestroyRef, ElementRef, HostListener, OnInit, ViewChild, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { PrayTimeMethod } from '../../lib/praytime';
 import { CITIES, OTHER_CITY_ID, citiesInState, cityStateOptions } from '../../data/cities';
@@ -264,8 +264,12 @@ export class SettingsComponent implements OnInit {
   /** Selected city id, or OTHER_CITY_ID for manual coordinates */
   selectedCityId: string = OTHER_CITY_ID;
   locationCityQuery = '';
+  locationCityOpen = false;
   private savedCityId: string = OTHER_CITY_ID;
   private locationTouched = false;
+
+  @ViewChild('locationCityBox')
+  private locationCityBox?: ElementRef<HTMLElement>;
 
   get locationStates(): string[] {
     return cityStateOptions();
@@ -278,8 +282,12 @@ export class SettingsComponent implements OnInit {
     return cities.filter((city) => city.cityName.toLowerCase().includes(query));
   }
 
-  get showLocationCitySearch(): boolean {
-    return citiesInState(CITIES, this.locationState).length > 40;
+  get locationCityFieldValue(): string {
+    if (this.locationCityOpen) return this.locationCityQuery;
+    if (this.selectedCityId === OTHER_CITY_ID) {
+      return this.locationState ? 'Other (enter coordinates below)' : '';
+    }
+    return CITIES.find((city) => city.id === this.selectedCityId)?.cityName ?? '';
   }
   method: PrayTimeMethod = 'ISNA';
   asr: AsrMethod = 'Hanafi';
@@ -376,17 +384,19 @@ export class SettingsComponent implements OnInit {
       this.lat = String(city.lat);
       this.lng = String(city.lng);
       this.timezone = city.timezone;
+      this.closeLocationCityList();
       return;
     }
     this.selectedCityId = OTHER_CITY_ID;
     if (!this.locationState) {
       this.locationState = this.locationStates.includes('MI') ? 'MI' : this.locationStates[0] || '';
     }
+    this.closeLocationCityList();
   }
 
   onLocationStateChange(): void {
     this.locationTouched = true;
-    this.locationCityQuery = '';
+    this.closeLocationCityList();
     const stillInState = citiesInState(CITIES, this.locationState).some(
       (city) => city.id === this.selectedCityId
     );
@@ -394,6 +404,54 @@ export class SettingsComponent implements OnInit {
       this.selectedCityId = OTHER_CITY_ID;
       this.timezone = this.deviceTimezone;
     }
+  }
+
+  openLocationCityList(): void {
+    if (!this.locationState) return;
+    this.locationCityOpen = true;
+    this.locationCityQuery = '';
+  }
+
+  onLocationCityQuery(value: string): void {
+    this.locationCityOpen = true;
+    this.locationCityQuery = value;
+  }
+
+  selectLocationCity(cityId: string): void {
+    this.selectedCityId = cityId;
+    this.onCityChange();
+    this.closeLocationCityList();
+  }
+
+  onLocationCityKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      this.closeLocationCityList();
+      return;
+    }
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      const first = this.locationCities[0];
+      if (this.locationCityQuery.trim() && first) {
+        this.selectLocationCity(first.id);
+      } else {
+        this.closeLocationCityList();
+      }
+    }
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    if (!this.locationCityOpen) return;
+    const box = this.locationCityBox?.nativeElement;
+    if (!box) return;
+    if (event.target instanceof Node && box.contains(event.target)) return;
+    this.closeLocationCityList();
+  }
+
+  private closeLocationCityList(): void {
+    this.locationCityOpen = false;
+    this.locationCityQuery = '';
   }
 
   onCityChange(): void {

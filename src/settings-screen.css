@@ -571,6 +571,50 @@ app-settings .input--readonly:disabled {
   background: rgba(255, 255, 255, 0.5);
 }
 
+app-settings .cityPicker {
+  position: relative;
+}
+
+app-settings .cityPickerList {
+  position: absolute;
+  z-index: 8;
+  left: 0;
+  right: 0;
+  top: calc(100% + 2px);
+  max-height: 220px;
+  overflow: auto;
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+  border: 1px solid rgba(7, 35, 60, 0.18);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  box-shadow: 0 8px 18px rgba(7, 35, 60, 0.12);
+}
+
+app-settings .cityPickerOption {
+  display: block;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+app-settings .cityPickerOption:hover,
+app-settings .cityPickerOption--active {
+  background: rgba(30, 77, 123, 0.1);
+}
+
+app-settings .cityPickerEmpty {
+  padding: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
 app-settings .geoRow {
   display: flex;
   align-items: center;

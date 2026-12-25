@@ -30,33 +30,46 @@
             <option *ngFor="let state of locationStates" [ngValue]="state">{{ state }}</option>
           </select>
         </label>
-        @if (showLocationCitySearch) {
-          <label class="field">
-            <span class="label">Find city</span>
-            <input
-              class="input"
-              [(ngModel)]="locationCityQuery"
-              name="locationCityQuery"
-              placeholder="Type a city name"
-              [disabled]="!locationState"
-            />
-          </label>
-        }
-        <label class="field">
+        <label class="field cityPicker" #locationCityBox>
           <span class="label">Location city</span>
-          <select
+          <input
             class="input"
-            [ngModel]="selectedCityId"
-            (ngModelChange)="selectedCityId = $event; onCityChange()"
+            [ngModel]="locationCityFieldValue"
+            (ngModelChange)="onLocationCityQuery($event)"
+            (focus)="openLocationCityList()"
+            (click)="openLocationCityList()"
+            (keydown)="onLocationCityKeydown($event)"
             name="city"
-            title="Then pick a city to use its coordinates for calculated prayer times."
+            [placeholder]="locationState ? 'Type a city name' : 'Pick a state first'"
             [disabled]="!locationState"
-          >
-            <option [ngValue]="otherCityId">{{ locationState ? 'Other (enter coordinates below)' : 'Pick a state first' }}</option>
-            @for (city of locationCities; track city.id) {
-              <option [ngValue]="city.id">{{ city.cityName }}</option>
-            }
-          </select>
+            autocomplete="off"
+            title="Type to filter the city list, then pick a match."
+          />
+          @if (locationCityOpen && locationState) {
+            <ul class="cityPickerList" role="listbox">
+              <li>
+                <button type="button" class="cityPickerOption" (mousedown)="$event.preventDefault()" (click)="selectLocationCity(otherCityId)">
+                  Other (enter coordinates below)
+                </button>
+              </li>
+              @for (city of locationCities; track city.id) {
+                <li>
+                  <button
+                    type="button"
+                    class="cityPickerOption"
+                    [class.cityPickerOption--active]="city.id === selectedCityId"
+                    (mousedown)="$event.preventDefault()"
+                    (click)="selectLocationCity(city.id)"
+                  >
+                    {{ city.cityName }}
+                  </button>
+                </li>
+              }
+              @if (!locationCities.length) {
+                <li class="cityPickerEmpty">No matching cities</li>
+              }
+            </ul>
+          }
         </label>
 
         @if (selectedCityId === otherCityId) {
