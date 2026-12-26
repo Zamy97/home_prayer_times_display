@@ -1,12 +1,12 @@
 /**
  * Same-origin proxy for mosque list + iqamah times.
- * Upstream: https://mosque-iqamah-api.onrender.com (no CORS for browsers).
+ * Upstream: https://truenas-scale.tail3690a7.ts.net (no CORS for browsers).
  *
  * Env:
- *   MOSQUE_IQAMAH_API_BASE — optional override of the Render origin
+ *   MOSQUE_IQAMAH_API_BASE — optional override of the API origin
  *   MOSQUE_IQAMAH_CACHE_SECONDS — CDN cache TTL (default 3600)
  */
-const DEFAULT_API_BASE = 'https://mosque-iqamah-api.onrender.com';
+const DEFAULT_API_BASE = 'https://truenas-scale.tail3690a7.ts.net';
 const DEFAULT_CACHE_SECONDS = 3600;
 const SLUG_RE = /^[a-z0-9-]{1,40}$/;
 

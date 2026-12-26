@@ -19,7 +19,7 @@ from urllib.parse import parse_qs, urlsplit
 CHC_HIJRI_URL = "https://hilalcommittee.org/api/HijriDates"
 HIJRI_CACHE_MAX_AGE_S = 6 * 60 * 60
 MOSQUE_IQAMAH_API_BASE = os.environ.get(
-    "MOSQUE_IQAMAH_API_BASE", "https://mosque-iqamah-api.onrender.com"
+    "MOSQUE_IQAMAH_API_BASE", "https://truenas-scale.tail3690a7.ts.net"
 ).rstrip("/")
 MOSQUE_SLUG_RE = re.compile(r"^[a-z0-9-]{1,40}$")
 MONTH_NAMES = [

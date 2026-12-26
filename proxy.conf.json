@@ -1,6 +1,6 @@
 {
   "/api/mosques": {
-    "target": "https://mosque-iqamah-api.onrender.com",
+    "target": "https://truenas-scale.tail3690a7.ts.net",
     "secure": true,
     "changeOrigin": true
   }
