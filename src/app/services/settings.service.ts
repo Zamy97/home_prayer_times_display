@@ -730,17 +730,22 @@ export class SettingsService {
     return fifteenMinutesAfterIsha != null && t >= fifteenMinutesAfterIsha;
   }
 
+  /** True when today's sunrise and sunset have been applied. */
+  hasTodaySunTimes(now = new Date()): boolean {
+    return (
+      this.sunriseAtMs != null &&
+      this.sunsetAtMs != null &&
+      new Date(this.sunriseAtMs).toDateString() === now.toDateString()
+    );
+  }
+
   /**
    * True between today's sunrise and sunset (inclusive of daytime).
    * Used by Always-simple layout so daytime stays light until sunset.
    */
   isDaytimeBySun(now = new Date()): boolean {
     const nowMs = now.getTime();
-    if (
-      this.sunriseAtMs != null &&
-      this.sunsetAtMs != null &&
-      new Date(this.sunriseAtMs).toDateString() === now.toDateString()
-    ) {
+    if (this.hasTodaySunTimes(now) && this.sunriseAtMs != null && this.sunsetAtMs != null) {
       return nowMs >= this.sunriseAtMs && nowMs < this.sunsetAtMs;
     }
     const hour = now.getHours();
@@ -762,11 +767,7 @@ export class SettingsService {
     if (mode !== 'auto') return false;
 
     const nowMs = now.getTime();
-    if (
-      this.sunriseAtMs != null &&
-      this.sunsetAtMs != null &&
-      new Date(this.sunriseAtMs).toDateString() === now.toDateString()
-    ) {
+    if (this.hasTodaySunTimes(now) && this.sunriseAtMs != null && this.sunsetAtMs != null) {
       return nowMs < this.sunriseAtMs || nowMs >= this.sunsetAtMs;
     }
 

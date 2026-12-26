@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { interval, startWith, Subject, switchMap, take } from 'rxjs';
 import { PrayerTimesService } from '../../services/prayer-times.service';
 import { PrayTimeTimes } from '../../lib/praytime';
-import { SettingsService } from '../../services/settings.service';
+import { PrayerSettings, SettingsService } from '../../services/settings.service';
 import { WeatherEffect, WeatherService, isWeatherEffect } from '../../services/weather.service';
 import { HijriDateService } from '../../services/hijri-date.service';
 import { GeoError, GeolocationService } from '../../services/geolocation.service';
@@ -362,6 +362,8 @@ export class HomeComponent implements OnInit {
   private readonly skyTransitionMs = 30_000;
   /** Skip sky animation on the first night-mode apply (initial load / settings hydrate). */
   private nightModeInitialized = false;
+  /** Auto night mode waits for today's sunrise/sunset before the first layout decision. */
+  private prayerTimesHydrated = false;
 
   private hotCornerTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly hotCornerHoldMs = 1800;
@@ -423,7 +425,7 @@ export class HomeComponent implements OnInit {
         this.labels = boardCopy(this.displayLanguage);
 
         const prayerInputsChanged =
-          prev.coords !== s.coords ||
+          !this.sameCoords(prev.coords, s.coords) ||
           prev.method !== s.method ||
           prev.asr !== s.asr ||
           prev.fajrAngle !== s.fajrAngle ||
@@ -699,6 +701,7 @@ export class HomeComponent implements OnInit {
     this.sunsetAtMs = null;
     this.settingsService.setSunTimes(null, null);
     this.settingsService.setSleepIshaAtMs(null);
+    this.prayerTimesHydrated = true;
     this.updateNightMode(new Date());
   }
 
@@ -712,6 +715,7 @@ export class HomeComponent implements OnInit {
     this.sunriseAtMs = this.parseTimeToEpoch(raw.sunrise, today);
     this.sunsetAtMs = this.parseTimeToEpoch(raw.sunset, today);
     this.settingsService.setSunTimes(this.sunriseAtMs, this.sunsetAtMs);
+    this.prayerTimesHydrated = true;
 
     this.times = {
       fajr: this.splitTime(raw.fajr),
@@ -977,9 +981,20 @@ export class HomeComponent implements OnInit {
    * When auto flips at sunrise/sunset (or the user toggles), run a 30s sky overlay
    * so the fade feels like sunrise or sunset while the clock stays readable.
    *
+   * Auto mode waits until today's sun times are applied. Otherwise a load after
+   * sunset but before 8pm treats the 8pm fallback as daytime, then the real
+   * sunset times look like a live sunset and replay the overlay — including
+   * every settings preview iframe and every return from editing.
+   *
    * Also updates optional Sleep mode (15 minutes after Isha → sunrise).
    */
   private updateNightMode(now: Date): void {
+    if (this.isWaitingForAutoSunTimes()) {
+      this.updateSleepMode(now);
+      document.documentElement.classList.toggle('night', this.simpleLayoutUsesDarkTheme);
+      return;
+    }
+
     const active = this.settingsService.isNightActive(now);
     if (this.nightModeInitialized && active !== this.nightActive) {
       this.startSkyTransition(active ? 'sunset' : 'sunrise');
@@ -988,6 +1003,23 @@ export class HomeComponent implements OnInit {
     this.nightActive = active;
     this.updateSleepMode(now);
     document.documentElement.classList.toggle('night', this.simpleLayoutUsesDarkTheme);
+  }
+
+  private isWaitingForAutoSunTimes(): boolean {
+    return (
+      (this.settings.nightMode ?? 'off') === 'auto' &&
+      !!this.settings.coords &&
+      !this.prayerTimesHydrated
+    );
+  }
+
+  private sameCoords(
+    a: PrayerSettings['coords'],
+    b: PrayerSettings['coords']
+  ): boolean {
+    if (a === b) return true;
+    if (!a || !b) return false;
+    return a.lat === b.lat && a.lng === b.lng;
   }
 
   /** Sparse Sleep / Always simple layout. */

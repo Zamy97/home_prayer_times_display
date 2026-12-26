@@ -219,3 +219,152 @@ describe('HomeComponent', () => {
     ).toBe(0);
   });
 });
+
+describe('HomeComponent auto night hydration', () => {
+  let component: HomeComponent;
+  let fixture: ComponentFixture<HomeComponent>;
+  let sunTimesReady = false;
+
+  const settingsAutoNight: PrayerSettings = {
+    coords: { lat: 42.3314, lng: -83.0458 },
+    method: 'ISNA',
+    asr: 'Hanafi',
+    fajrAngle: 'method',
+    ishaAngle: 'method',
+    timezone: 'America/Detroit',
+    panelLeft: true,
+    prayerPanelShift: 0,
+    nightMode: 'auto',
+    sleepMode: 'off',
+    prayerBanAlert: true,
+    weatherEffects: false,
+    sleepModeScale: { clock: 1, clockDouble: 1, facts: 1, labels: 1 },
+    screenLayout: 'landscape',
+    displayLanguage: 'en',
+    clockPanelScale: { date: 1, temp: 1, clock: 1, clockDouble: 1, countdown: 1, sun: 1 },
+    prayerPanelScale: { names: 1, times: 1, labels: 1 },
+    dayClockColor: 'black',
+    nightClockColor: 'amber',
+    dayBackground: 'white',
+    nightBackground: 'black',
+    simpleDayClockColor: 'black',
+    simpleNightClockColor: 'amber',
+    simpleDayBackground: 'white',
+    simpleNightBackground: 'black',
+    colorRotation: 'off',
+    mosqueIqamahSource: 'off',
+  };
+
+  const settingsSubject = new BehaviorSubject<PrayerSettings>(settingsAutoNight);
+  const computeAndCacheTodayTimes = jasmine.createSpy('computeAndCacheTodayTimes').and.returnValue({
+    times: {
+      fajr: '5:30 AM',
+      dhuhr: '1:15 PM',
+      asr: '4:45 PM',
+      maghrib: '7:50 PM',
+      isha: '9:15 PM',
+      sunrise: '6:45 AM',
+      sunset: '5:05 PM',
+    },
+  });
+
+  beforeEach(async () => {
+    sunTimesReady = false;
+    settingsSubject.next(settingsAutoNight);
+    computeAndCacheTodayTimes.calls.reset();
+
+    await TestBed.configureTestingModule({
+      declarations: [HomeComponent],
+      imports: [WeatherEffectsComponent],
+      providers: [
+        {
+          provide: SettingsService,
+          useValue: {
+            settings$: settingsSubject.asObservable(),
+            getSettings: () => settingsSubject.value,
+            saveSettings: jasmine.createSpy('saveSettings'),
+            setSunTimes: () => {
+              sunTimesReady = true;
+            },
+            setSleepIshaAtMs: jasmine.createSpy('setSleepIshaAtMs'),
+            hasTodaySunTimes: () => sunTimesReady,
+            // Before sun times, the 8pm fallback treats 6:47pm as daytime.
+            isNightActive: () => sunTimesReady,
+            isSleepModeActive: () => false,
+            isOvernightSleepWindow: () => false,
+            isDaytimeBySun: () => !sunTimesReady,
+            clockColorHex: () => '#111',
+            boardBackgroundHex: () => '#fff',
+            clockOnDarkHex: () => '#fff',
+          },
+        },
+        {
+          provide: PrayerTimesService,
+          useValue: {
+            getLocalDateKey: () => '2026-12-25',
+            getCachedTodayTimes: () => null,
+            computeAndCacheTodayTimes,
+            computeTimes: () => computeAndCacheTodayTimes().times,
+          },
+        },
+        {
+          provide: WeatherService,
+          useValue: { getCurrentWeather: () => ({ subscribe: () => undefined }) },
+        },
+        {
+          provide: GeolocationService,
+          useValue: { getCurrentPosition: () => ({ subscribe: () => undefined }) },
+        },
+        {
+          provide: HijriDateService,
+          useValue: {
+            ensureCalendar: () => of(null),
+            refresh: () => of(null),
+            formatForDate: () => ({
+              day: 15,
+              monthIndex: 6,
+              monthName: 'Rajab',
+              year: 1448,
+              label: 'RAJAB 15',
+              source: 'chc',
+            }),
+          },
+        },
+        {
+          provide: MosqueIqamahService,
+          useValue: {
+            loadToday: () => of(null),
+            columnLabel: (name?: string, slug?: string) =>
+              (name || slug || 'IQAMAH').split(' ')[0].toUpperCase(),
+            formatIqamah: () => null,
+            resolveMaghribIqamah: () => null,
+          },
+        },
+        { provide: Router, useValue: { navigate: jasmine.createSpy('navigate') } },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(HomeComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('does not play the sunset overlay when the board loads after sunset', () => {
+    expect(component.nightActive).toBeTrue();
+    expect(component.skyTransition).toBeNull();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.skyTransition')).toBeNull();
+  });
+
+  it('does not recompute prayer times when preview settings clone the same coords', () => {
+    const callsAfterInit = computeAndCacheTodayTimes.calls.count();
+    settingsSubject.next({
+      ...settingsAutoNight,
+      coords: { lat: 42.3314, lng: -83.0458 },
+      clockPanelScale: { ...settingsAutoNight.clockPanelScale, clock: 1.2 },
+    });
+    fixture.detectChanges();
+
+    expect(computeAndCacheTodayTimes.calls.count()).toBe(callsAfterInit);
+    expect(component.skyTransition).toBeNull();
+  });
+});
