@@ -175,12 +175,6 @@ curl -fsSL https://raw.githubusercontent.com/Zamy97/home_prayer_times_display/ma
 chmod +x /home/pi/bin/prayer-kiosk.sh
 ```
 
-Quick check (should show flock + separate `--kiosk`):
-
-```bash
-grep -E 'flock|--kiosk' /home/pi/bin/prayer-kiosk.sh
-```
-
 **Smoke-test** (desktop terminal, or RPi Connect / SSH):
 
 ```bash
