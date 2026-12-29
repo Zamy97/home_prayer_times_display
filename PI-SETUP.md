@@ -146,14 +146,23 @@ Do **not** set up B2–B4 until A5’s `chromium --version` works.
 
 Paths are hardcoded to `/home/pi` (house default). Confirm once:
 
-### B1. Confirm user is `pi`
+### B1. Confirm user and home path
+
+Run these and check the output matches the paths used below:
 
 ```bash
 whoami
-# expect: pi
+echo $HOME
 ```
 
-If this image was created with a different username, flash again with user `pi`, or stop and adjust — do not sprinkle `$HOME` into autostart.
+Expect:
+
+```text
+pi
+/home/pi
+```
+
+If you see something else (for example `akhtar` / `/home/akhtar`), stop and adjust before continuing. Do not sprinkle `$HOME` into `.desktop` / labwc autostart — those do not expand it.
 
 ### B2. Install the start script (from GitHub — do not hand-edit)
 
@@ -388,8 +397,9 @@ Night / sleep mode configured: [ ] yes
 ## Useful commands (cheat sheet)
 
 ```bash
-# Who am I (expect: pi)
+# Who am I / home path (expect: pi and /home/pi)
 whoami
+echo $HOME
 
 # See desktop autostart entry
 cat /home/pi/.config/autostart/prayer-times-kiosk.desktop
@@ -437,7 +447,7 @@ amixer scontrols
 | Cron times wrong after move | Re-run `./updateAzaanTimers.py --lat … --lng … --method …` |
 | Online kiosk blank / no network | `ping` / `curl -I` the Vercel URL; fix Wi‑Fi (A3) |
 | No Wi‑Fi after move | Confirm house SSID/password in `nmcli connection show`; re-run A3 with the correct `HOUSE_WIFI_*` values |
-| Username / paths wrong | Kits expect user `pi` and `/home/pi`. Autostart must use absolute `/home/pi/...` paths — never `$HOME` |
+| Username / paths wrong | Run `whoami` and `echo $HOME`. Kits expect `pi` and `/home/pi`. Autostart must use absolute `/home/pi/...` paths — never `$HOME` |
 
 ---
 
