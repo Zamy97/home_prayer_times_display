@@ -23,9 +23,11 @@ describe('MosqueIqamahService', () => {
     localStorage.removeItem('mosqueIqamah.v1');
     localStorage.removeItem('mosqueIqamah.v2');
     localStorage.removeItem('mosqueIqamah.v3');
+    localStorage.removeItem('mosqueIqamah.v4');
     localStorage.removeItem('mosqueList.v1');
     localStorage.removeItem('mosqueList.v2');
     localStorage.removeItem('mosqueList.v3');
+    localStorage.removeItem('mosqueList.v4');
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
     });
@@ -38,9 +40,11 @@ describe('MosqueIqamahService', () => {
     localStorage.removeItem('mosqueIqamah.v1');
     localStorage.removeItem('mosqueIqamah.v2');
     localStorage.removeItem('mosqueIqamah.v3');
+    localStorage.removeItem('mosqueIqamah.v4');
     localStorage.removeItem('mosqueList.v1');
     localStorage.removeItem('mosqueList.v2');
     localStorage.removeItem('mosqueList.v3');
+    localStorage.removeItem('mosqueList.v4');
   });
 
   it('formats 24-hour iqamah as 12-hour split time', () => {
@@ -398,5 +402,21 @@ describe('MosqueIqamahService', () => {
       mosque: { slug: 'iona', name: 'IONA Masjid' },
       today: { date: '2026-10-16', fajr: { iqamah: '06:51' } },
     });
+  });
+
+  it('picks the next posted iqamah and rolls to tomorrow Fajr after Isha', () => {
+    const times = {
+      slug: 'taqwa',
+      name: 'Masjid Al-Taqwa',
+      date: '2026-12-29',
+      fajr: '06:57',
+      dhuhr: '13:00',
+      asr: '15:30',
+      maghrib: '17:20',
+      isha: '19:30',
+    };
+    expect(service.nextIqamah(times, new Date(2026, 11, 29, 19, 18))?.key).toBe('isha');
+    expect(service.nextIqamah(times, new Date(2026, 11, 29, 19, 31), '06:57')?.key).toBe('fajr');
+    expect(service.nextIqamah(times, new Date(2026, 11, 29, 19, 31), '06:57')?.time).toBe('6:57');
   });
 });

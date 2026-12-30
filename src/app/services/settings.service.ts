@@ -6,6 +6,7 @@ import {
   MosqueIqamahSource,
   isMosqueIqamahSource,
   isMosquePlaceFilter,
+  normalizeFavoriteMosqueSlugs,
 } from './mosque-iqamah.service';
 
 export type { MosqueIqamahSource, DisplayLanguage };
@@ -559,8 +560,11 @@ export type PrayerSettings = {
   /**
    * Overlay a mosque's posted iqamah under each calculated start time.
    * Home adhan stays from PrayTime; 'off' hides the second line.
+   * Kept so older saves still load; favorites are the display source now.
    */
   mosqueIqamahSource: MosqueIqamahSource;
+  /** Favorite masjid slugs shown as next-iqamah cards. Stored on this device. */
+  favoriteMosqueSlugs: string[];
   /** Last mosque-iqamah state filter (settings picker only). */
   mosqueIqamahState?: string;
   /** Last mosque-iqamah city filter (settings picker only). */
@@ -598,6 +602,7 @@ const DEFAULT_SETTINGS: PrayerSettings = {
   simpleNightBackground: 'black',
   colorRotation: 'off',
   mosqueIqamahSource: 'off',
+  favoriteMosqueSlugs: [],
 };
 
 @Injectable({ providedIn: 'root' })
@@ -948,6 +953,12 @@ export class SettingsService {
       mosqueIqamahSource: isMosqueIqamahSource(parsed.mosqueIqamahSource)
         ? parsed.mosqueIqamahSource
         : DEFAULT_SETTINGS.mosqueIqamahSource,
+      favoriteMosqueSlugs: normalizeFavoriteMosqueSlugs(
+        parsed.favoriteMosqueSlugs,
+        isMosqueIqamahSource(parsed.mosqueIqamahSource)
+          ? parsed.mosqueIqamahSource
+          : DEFAULT_SETTINGS.mosqueIqamahSource
+      ),
       mosqueIqamahState: isMosquePlaceFilter(parsed.mosqueIqamahState)
         ? parsed.mosqueIqamahState.trim()
         : undefined,

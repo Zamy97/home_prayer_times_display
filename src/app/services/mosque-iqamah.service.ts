@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { EMPTY, Observable, Subscription, of, timer } from 'rxjs';
-import { catchError, map, retry, startWith, tap } from 'rxjs/operators';
+import { Observable, combineLatest, of, timer } from 'rxjs';
+import { catchError, map, retry, startWith, switchMap, tap } from 'rxjs/operators';
 
 /** 'off' hides the column; any other value is a mosque slug from the API. */
 export type MosqueIqamahSource = 'off' | string;
@@ -12,6 +12,17 @@ export type MosqueOption = {
   city?: string;
   state?: string;
   address?: string;
+  latitude?: number;
+  longitude?: number;
+};
+
+export const FAVORITE_MOSQUE_LIMIT = 5;
+
+export type NextMosqueIqamah = {
+  key: 'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';
+  time: string;
+  ampm: string;
+  atMs: number;
 };
 
 export type MosqueIqamahTimes = {
@@ -39,10 +50,12 @@ type MosqueTimesResponse = {
   };
 };
 
-const TIMES_CACHE_KEY = 'mosqueIqamah.v3';
+const TIMES_CACHE_KEY = 'mosqueIqamah.v4';
 const TIMES_CACHE_KEY_V1 = 'mosqueIqamah.v1';
 const TIMES_CACHE_KEY_V2 = 'mosqueIqamah.v2';
-const LIST_CACHE_KEY = 'mosqueList.v3';
+const TIMES_CACHE_KEY_V3 = 'mosqueIqamah.v3';
+const LIST_CACHE_KEY = 'mosqueList.v4';
+const LIST_CACHE_KEY_V3 = 'mosqueList.v3';
 const FALLBACK_MOSQUES: MosqueOption[] = [
   { slug: 'iona', name: 'IONA Masjid', city: 'Warren', state: 'MI', address: '28630 Ryan Rd' },
   { slug: 'furqaan', name: 'Masjid Al-Furqaan', city: 'Warren', state: 'MI', address: '27643 Schoenherr Rd' },
@@ -104,6 +117,12 @@ type StoredDays = {
   days: Record<string, MosqueIqamahTimes>;
 };
 
+type StoredDaysBySlug = {
+  bySlug: Record<string, Record<string, MosqueIqamahTimes>>;
+};
+
+const IQAMAH_ORDER: Array<NextMosqueIqamah['key']> = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+
 export function isMosqueSlug(value: unknown): value is string {
   return typeof value === 'string' && /^[a-z0-9-]{1,40}$/.test(value);
 }
@@ -114,6 +133,52 @@ export function isMosqueIqamahSource(value: unknown): value is MosqueIqamahSourc
 
 export function isMosquePlaceFilter(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0 && value.trim().length <= 80;
+}
+
+export function normalizeFavoriteMosqueSlugs(
+  value: unknown,
+  fallbackSource?: MosqueIqamahSource
+): string[] {
+  const raw = Array.isArray(value) ? value : [];
+  const slugs: string[] = [];
+  for (const item of raw) {
+    if (!isMosqueSlug(item) || slugs.includes(item)) continue;
+    slugs.push(item);
+    if (slugs.length >= FAVORITE_MOSQUE_LIMIT) break;
+  }
+  if (!slugs.length && fallbackSource && fallbackSource !== 'off' && isMosqueSlug(fallbackSource)) {
+    slugs.push(fallbackSource);
+  }
+  return slugs;
+}
+
+export function milesBetween(
+  from: { lat: number; lng: number },
+  to: { lat: number; lng: number }
+): number {
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const dLat = toRad(to.lat - from.lat);
+  const dLng = toRad(to.lng - from.lng);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(from.lat)) * Math.cos(toRad(to.lat)) * Math.sin(dLng / 2) ** 2;
+  return 3958.8 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+export function formatMiles(miles: number): string {
+  if (!Number.isFinite(miles) || miles < 0) return '';
+  if (miles < 10) return `${miles.toFixed(1)} mi`;
+  return `${Math.round(miles)} mi`;
+}
+
+export function formatIqamahCountdown(diffMs: number): string {
+  if (diffMs <= 0) return 'now';
+  const totalMin = Math.floor(diffMs / 60_000);
+  const hours = Math.floor(totalMin / 60);
+  const minutes = totalMin % 60;
+  if (hours > 0) return `${hours}h ${minutes}m`;
+  if (totalMin > 0) return `${totalMin} min`;
+  return `${Math.max(1, Math.ceil(diffMs / 1000))}s`;
 }
 
 export function mosqueStateOptions(mosques: MosqueOption[]): string[] {
@@ -150,7 +215,6 @@ function uniqueSorted(values: string[]): string[] {
 @Injectable({ providedIn: 'root' })
 export class MosqueIqamahService {
   private readonly http = inject(HttpClient);
-  private prefetchSub: Subscription | null = null;
 
   listMosques(): Observable<MosqueOption[]> {
     const cached = this.mergeKnownMosques(this.readListCache());
@@ -164,6 +228,15 @@ export class MosqueIqamahService {
     return remote$.pipe(startWith(cached));
   }
 
+  loadFavorites(
+    slugs: string[],
+    date = this.todayKey()
+  ): Observable<Array<MosqueIqamahTimes | null>> {
+    const wanted = normalizeFavoriteMosqueSlugs(slugs);
+    if (!wanted.length) return of([]);
+    return combineLatest(wanted.map((slug) => this.loadToday(slug, date)));
+  }
+
   loadToday(source: MosqueIqamahSource, date = this.todayKey()): Observable<MosqueIqamahTimes | null> {
     if (source === 'off' || !isMosqueSlug(source)) return of(null);
     const exact = this.readDay(source, date);
@@ -172,12 +245,17 @@ export class MosqueIqamahService {
         count: FETCH_RETRY_COUNT,
         delay: (_err, retryCount) => timer(Math.min(4000 * 2 ** (retryCount - 1), 40000)),
       }),
-      tap((times) => {
-        if (!times) return;
-        this.writeDay(source, times);
-        this.prefetchNextDay(source, times.date);
+      switchMap((times) => {
+        if (times) this.writeDay(source, times);
+        const resolved = times ?? exact;
+        if (!times || !resolved) return of(resolved);
+        // Emit today first so the board can show the next remaining iqamah,
+        // then emit again after tomorrow is cached for the post-Isha Fajr roll.
+        return this.prefetchNextDay(source, times.date).pipe(
+          map(() => resolved),
+          startWith(resolved)
+        );
       }),
-      map((times) => times ?? exact),
       catchError(() => of(exact))
     );
     return remote$.pipe(startWith(exact));
@@ -309,6 +387,42 @@ export class MosqueIqamahService {
     return street ? `${mosque.name} — ${street}` : mosque.name;
   }
 
+  nextIqamah(
+    times: MosqueIqamahTimes | null | undefined,
+    now: Date,
+    tomorrowFajr?: string | null
+  ): NextMosqueIqamah | null {
+    if (!times) return null;
+    for (const key of IQAMAH_ORDER) {
+      const formatted = this.formatIqamah(times[key]);
+      const atMs = this.iqamahAtMs(times[key], times.date);
+      if (!formatted || atMs == null) continue;
+      if (now.getTime() < atMs) {
+        return { key, time: formatted.time, ampm: formatted.ampm, atMs };
+      }
+    }
+    const fajr = this.formatIqamah(tomorrowFajr);
+    if (!fajr || !tomorrowFajr) return null;
+    const tomorrow = this.shiftDateKey(times.date, 1);
+    const atMs = this.iqamahAtMs(tomorrowFajr, tomorrow);
+    if (atMs == null) return null;
+    return { key: 'fajr', time: fajr.time, ampm: fajr.ampm, atMs };
+  }
+
+  peekDay(source: string, date: string): MosqueIqamahTimes | null {
+    return this.readDay(source, date);
+  }
+
+  private iqamahAtMs(value: string | undefined, date: string): number | null {
+    if (!value) return null;
+    const [hRaw, mRaw] = value.split(':');
+    const hour = Number(hRaw);
+    const minute = Number(mRaw);
+    const [y, m, d] = date.split('-').map(Number);
+    if (![hour, minute, y, m, d].every(Number.isFinite)) return null;
+    return new Date(y, m - 1, d, hour, minute, 0, 0).getTime();
+  }
+
   private todayKey(date = new Date()): string {
     const y = date.getFullYear();
     const m = String(date.getMonth() + 1).padStart(2, '0');
@@ -330,22 +444,21 @@ export class MosqueIqamahService {
     return this.http.get<MosqueTimesResponse>(url).pipe(map((res) => this.fromResponse(source, date, res)));
   }
 
-  private prefetchNextDay(source: string, todayDate: string): void {
+  private prefetchNextDay(source: string, todayDate: string): Observable<MosqueIqamahTimes | null> {
     const nextDate = this.shiftDateKey(todayDate, 1);
-    if (this.readDay(source, nextDate)) return;
-    this.prefetchSub?.unsubscribe();
-    this.prefetchSub = this.fetchDay(source, nextDate)
-      .pipe(
-        retry({
-          count: 2,
-          delay: () => timer(10000),
-        }),
-        tap((times) => {
-          if (times) this.writeDay(source, times);
-        }),
-        catchError(() => EMPTY)
-      )
-      .subscribe();
+    const cached = this.readDay(source, nextDate);
+    if (cached) return of(cached);
+    return this.fetchDay(source, nextDate).pipe(
+      retry({
+        count: 2,
+        delay: () => timer(10000),
+      }),
+      map((times) => {
+        if (times) this.writeDay(source, times);
+        return times;
+      }),
+      catchError(() => of(null))
+    );
   }
 
   private fromResponse(
@@ -418,6 +531,8 @@ export class MosqueIqamahService {
       city: remote.city || known.city,
       state: remote.state || known.state,
       address: remote.address || known.address,
+      latitude: remote.latitude ?? known.latitude,
+      longitude: remote.longitude ?? known.longitude,
     };
   }
 
@@ -430,13 +545,19 @@ export class MosqueIqamahService {
         if (typeof row.city === 'string' && row.city.trim()) mosque.city = row.city.trim();
         if (typeof row.state === 'string' && row.state.trim()) mosque.state = row.state.trim();
         if (typeof row.address === 'string' && row.address.trim()) mosque.address = row.address.trim();
+        if (typeof row.latitude === 'number' && Number.isFinite(row.latitude)) {
+          mosque.latitude = row.latitude;
+        }
+        if (typeof row.longitude === 'number' && Number.isFinite(row.longitude)) {
+          mosque.longitude = row.longitude;
+        }
         return mosque;
       });
   }
 
   private readListCache(): MosqueOption[] {
     try {
-      const raw = localStorage.getItem(LIST_CACHE_KEY);
+      const raw = localStorage.getItem(LIST_CACHE_KEY) ?? localStorage.getItem(LIST_CACHE_KEY_V3);
       if (!raw) return [];
       return this.normalizeList(JSON.parse(raw) as MosqueOption[]);
     } catch {
@@ -453,14 +574,12 @@ export class MosqueIqamahService {
   }
 
   private readDay(source: string, date: string): MosqueIqamahTimes | null {
-    const store = this.readStore();
-    if (store?.slug !== source) return null;
-    return store.days[date] ?? null;
+    return this.readStore().bySlug[source]?.[date] ?? null;
   }
 
   private writeDay(source: string, times: MosqueIqamahTimes): void {
-    const prev = this.readStore();
-    const days = prev?.slug === source ? { ...prev.days } : {};
+    const store = this.readStore();
+    const days = { ...(store.bySlug[source] ?? {}) };
     days[times.date] = { ...times, slug: source };
     const keep = new Set([
       this.shiftDateKey(times.date, -1),
@@ -470,38 +589,51 @@ export class MosqueIqamahService {
     for (const key of Object.keys(days)) {
       if (!keep.has(key)) delete days[key];
     }
-    this.writeStore({ slug: source, days });
+    store.bySlug[source] = days;
+    this.writeStore(store);
   }
 
-  private readStore(): StoredDays | null {
+  private readStore(): StoredDaysBySlug {
     try {
       const raw = localStorage.getItem(TIMES_CACHE_KEY);
       if (raw) {
-        const parsed = JSON.parse(raw) as StoredDays;
-        if (isMosqueSlug(parsed?.slug) && parsed.days && typeof parsed.days === 'object') {
-          return parsed;
+        const parsed = JSON.parse(raw) as StoredDaysBySlug;
+        if (parsed?.bySlug && typeof parsed.bySlug === 'object') {
+          return { bySlug: parsed.bySlug };
         }
       }
-      const previous = localStorage.getItem(TIMES_CACHE_KEY_V2);
-      if (previous) {
-        const parsed = JSON.parse(previous) as StoredDays;
+      const migrated: StoredDaysBySlug = { bySlug: {} };
+      const previousV3 = localStorage.getItem(TIMES_CACHE_KEY_V3);
+      if (previousV3) {
+        const parsed = JSON.parse(previousV3) as StoredDays;
         if (isMosqueSlug(parsed?.slug) && parsed.days && typeof parsed.days === 'object') {
-          return parsed;
+          migrated.bySlug[parsed.slug] = parsed.days;
+        }
+      } else {
+        const previousV2 = localStorage.getItem(TIMES_CACHE_KEY_V2);
+        if (previousV2) {
+          const parsed = JSON.parse(previousV2) as StoredDays;
+          if (isMosqueSlug(parsed?.slug) && parsed.days && typeof parsed.days === 'object') {
+            migrated.bySlug[parsed.slug] = parsed.days;
+          }
+        } else {
+          const legacy = localStorage.getItem(TIMES_CACHE_KEY_V1);
+          if (legacy) {
+            const old = JSON.parse(legacy) as MosqueIqamahTimes;
+            if (isMosqueSlug(old?.slug) && typeof old.date === 'string') {
+              migrated.bySlug[old.slug] = { [old.date]: old };
+            }
+          }
         }
       }
-      const legacy = localStorage.getItem(TIMES_CACHE_KEY_V1);
-      if (!legacy) return null;
-      const old = JSON.parse(legacy) as MosqueIqamahTimes;
-      if (!isMosqueSlug(old?.slug) || typeof old.date !== 'string') return null;
-      const migrated: StoredDays = { slug: old.slug, days: { [old.date]: old } };
-      this.writeStore(migrated);
+      if (Object.keys(migrated.bySlug).length) this.writeStore(migrated);
       return migrated;
     } catch {
-      return null;
+      return { bySlug: {} };
     }
   }
 
-  private writeStore(store: StoredDays): void {
+  private writeStore(store: StoredDaysBySlug): void {
     try {
       localStorage.setItem(TIMES_CACHE_KEY, JSON.stringify(store));
     } catch {

@@ -57,6 +57,10 @@ app-home.night .grid {
 app-home.night .content.panel-left .grid {
   border-left-color: var(--seam);
 }
+app-home.night .content.panel-left .favoriteMosques {
+  border-left-color: var(--seam);
+  border-right: none;
+}
 
 /* Prayer name + time cells: amber text on black */
 app-home.night .dark {
@@ -246,6 +250,26 @@ app-home.night .content {
 }
 app-home.night .content.has-iqamah-col {
   --night-clock-boost: 0%;
+}
+
+app-home.night .favoriteMosques {
+  background: var(--board-bg, #000);
+  border-right-color: var(--seam);
+}
+
+app-home.night .favoriteMosque {
+  background: #000;
+  color: var(--amber);
+  border-left-color: var(--amber);
+}
+
+app-home.night .favoriteMosqueStar {
+  color: var(--amber);
+}
+
+app-home.night .favoriteMosqueNext {
+  background: color-mix(in srgb, var(--amber) 14%, #000);
+  color: var(--amber-bright);
 }
 
 /* Trim the horizontal breathing room around the clock so the digits fill

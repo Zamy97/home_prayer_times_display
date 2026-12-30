@@ -177,18 +177,36 @@
           </label>
         </div>
 
-        <label class="field">
-          <span class="label">Mosque iqamah</span>
-          <select
-            class="input"
-            [(ngModel)]="mosqueIqamahSource"
-            name="mosqueIqamahSource"
-            title="Posted iqamah for the third column. Home adhan stays calculated. Off hides the column."
-            [disabled]="!mosqueIqamahCity"
-          >
-            <option *ngFor="let option of mosqueIqamahOptions" [ngValue]="option.value">{{ option.label }}</option>
-          </select>
-        </label>
+        <div class="field">
+          <span class="label">Favorite masjids</span>
+          <p class="hint">
+            Star up to {{ favoriteMosqueLimit }} masjids. The display lists their next iqamah. Saved on this device.
+          </p>
+          @if (favoriteMosqueSlugs.length) {
+            <ul class="favoriteMosquePicks">
+              @for (slug of favoriteMosqueSlugs; track slug) {
+                <li>
+                  <button type="button" class="favoriteMosquePick" (click)="toggleFavoriteMosque(slug)">
+                    ★ {{ favoriteMosqueName(slug) }}
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+          <div class="favoriteMosqueChoices" [class.is-disabled]="!mosqueIqamahCity">
+            @for (option of mosqueIqamahOptions; track option.value) {
+              <button
+                type="button"
+                class="favoriteMosqueChoice"
+                [class.is-on]="isFavoriteMosque(option.value)"
+                [disabled]="!mosqueIqamahCity || (!isFavoriteMosque(option.value) && favoriteMosqueSlugs.length >= favoriteMosqueLimit)"
+                (click)="toggleFavoriteMosque(option.value)"
+              >
+                {{ isFavoriteMosque(option.value) ? '★' : '☆' }} {{ option.label }}
+              </button>
+            }
+          </div>
+        </div>
       </div>
     </section>
 

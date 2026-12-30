@@ -42,6 +42,7 @@ describe('HomeComponent', () => {
     simpleNightBackground: 'black',
     colorRotation: 'off',
     mosqueIqamahSource: 'iona',
+    favoriteMosqueSlugs: ['iona'],
   };
 
   const settingsSubject = new BehaviorSubject<PrayerSettings>(settingsWithCoords);
@@ -123,17 +124,37 @@ describe('HomeComponent', () => {
         {
           provide: MosqueIqamahService,
           useValue: {
-            loadToday: () =>
-              of({
-                slug: 'iona',
-                name: 'IONA Masjid',
-                date: '2026-10-14',
-                fajr: '06:45',
-                dhuhr: '14:00',
-                asr: '17:30',
-                maghrib: '19:00',
-                isha: '20:30',
-              }),
+            listMosques: () =>
+              of([
+                {
+                  slug: 'iona',
+                  name: 'IONA Masjid',
+                  city: 'Warren',
+                  state: 'MI',
+                  latitude: 42.50325,
+                  longitude: -83.06729,
+                },
+              ]),
+            loadFavorites: () =>
+              of([
+                {
+                  slug: 'iona',
+                  name: 'IONA Masjid',
+                  date: '2026-10-14',
+                  fajr: '06:45',
+                  dhuhr: '14:00',
+                  asr: '17:30',
+                  maghrib: '19:00',
+                  isha: '20:30',
+                },
+              ]),
+            peekDay: () => null,
+            nextIqamah: () => ({
+              key: 'isha',
+              time: '8:30',
+              ampm: 'PM',
+              atMs: Date.now() + 12 * 60_000,
+            }),
             columnLabel: (name?: string, slug?: string) =>
               (name || slug || 'IQAMAH').split(' ')[0].toUpperCase(),
             formatIqamah: (value?: string | null) => {
@@ -190,32 +211,23 @@ describe('HomeComponent', () => {
     expect(component.prayerShift).toBe('0%');
   });
 
-  it('shows IONA iqamah in a third column next to each start time', () => {
-    expect(component.showIqamahColumn).toBeTrue();
-    expect(component.iqamahColumnLabel).toBe('IONA');
-    expect(component.iqamah?.fajr).toEqual({ time: '6:45', ampm: 'AM' });
-    expect(component.iqamah?.dhuhr).toEqual({ time: '2:00', ampm: 'PM' });
-    expect(component.iqamah?.asr).toEqual({ time: '5:30', ampm: 'PM' });
-    expect(component.iqamah?.maghrib).toEqual({ time: '7:00', ampm: 'PM' });
-    expect(component.iqamah?.isha).toEqual({ time: '8:30', ampm: 'PM' });
-    const labels = Array.from(
-      (fixture.nativeElement as HTMLElement).querySelectorAll('.iqamah-cell .time')
-    ).map((el) => el.textContent?.replace(/\s+/g, ' ').trim());
-    expect(labels).toEqual(['6:45AM', '2:00PM', '5:30PM', '7:00PM', '8:30PM']);
+  it('shows favorite masjid cards with the next iqamah', () => {
+    expect(component.showFavoriteMosques).toBeTrue();
+    expect(component.favoriteCards[0]?.name).toBe('IONA Masjid');
+    expect(component.favoriteCards[0]?.nextTime).toBe('8:30 PM');
+    const names = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('.favoriteMosqueName')
+    ).map((el) => el.textContent?.trim());
+    expect(names).toEqual(['IONA Masjid']);
   });
 
-  it('hides the iqamah column when the masjid has no times for today', () => {
-    component.iqamah = {
-      fajr: null,
-      dhuhr: null,
-      asr: null,
-      maghrib: null,
-      isha: null,
-    };
+  it('hides favorite masjid cards when none are chosen', () => {
+    component.settings = { ...component.settings, favoriteMosqueSlugs: [], mosqueIqamahSource: 'off' };
+    component.favoriteCards = [];
     fixture.detectChanges();
-    expect(component.showIqamahColumn).toBeFalse();
+    expect(component.showFavoriteMosques).toBeFalse();
     expect(
-      (fixture.nativeElement as HTMLElement).querySelectorAll('.iqamah-cell').length
+      (fixture.nativeElement as HTMLElement).querySelectorAll('.favoriteMosque').length
     ).toBe(0);
   });
 });
@@ -253,6 +265,7 @@ describe('HomeComponent auto night hydration', () => {
     simpleNightBackground: 'black',
     colorRotation: 'off',
     mosqueIqamahSource: 'off',
+    favoriteMosqueSlugs: [],
   };
 
   const settingsSubject = new BehaviorSubject<PrayerSettings>(settingsAutoNight);
@@ -333,6 +346,10 @@ describe('HomeComponent auto night hydration', () => {
         {
           provide: MosqueIqamahService,
           useValue: {
+            listMosques: () => of([]),
+            loadFavorites: () => of([]),
+            peekDay: () => null,
+            nextIqamah: () => null,
             loadToday: () => of(null),
             columnLabel: (name?: string, slug?: string) =>
               (name || slug || 'IQAMAH').split(' ')[0].toUpperCase(),

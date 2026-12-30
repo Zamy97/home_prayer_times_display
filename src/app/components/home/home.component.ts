@@ -11,6 +11,11 @@ import { GeoError, GeolocationService } from '../../services/geolocation.service
 import {
   MosqueIqamahService,
   MosqueIqamahTimes,
+  MosqueOption,
+  formatIqamahCountdown,
+  formatMiles,
+  milesBetween,
+  normalizeFavoriteMosqueSlugs,
 } from '../../services/mosque-iqamah.service';
 import {
   DisplayLanguage,
@@ -307,23 +312,22 @@ export class HomeComponent implements OnInit {
       } & { raw: PrayTimeTimes<string> })
     | null = null;
 
-  private mosqueTimes: MosqueIqamahTimes | null = null;
+  private mosqueCatalog: MosqueOption[] = [];
+  private favoriteTimes: Array<MosqueIqamahTimes | null> = [];
 
-  /** Mosque iqamah overlay (12-hour). Null when Off or the API has no day; empty times hide the column. */
-  iqamah: {
-    fajr: { time: string; ampm: string } | null;
-    dhuhr: { time: string; ampm: string } | null;
-    asr: { time: string; ampm: string } | null;
-    maghrib: { time: string; ampm: string } | null;
-    isha: { time: string; ampm: string } | null;
-  } | null = null;
-  /** Third prayer-grid column is showing mosque iqamah times. */
-  get showIqamahColumn(): boolean {
-    const row = this.iqamah;
-    return !!(row && (row.fajr || row.dhuhr || row.asr || row.maghrib || row.isha));
+  /** Favorite masjid cards: next posted iqamah, countdown, and distance. */
+  favoriteCards: Array<{
+    slug: string;
+    name: string;
+    place: string;
+    nextLabel: string;
+    nextTime: string;
+    countdown: string;
+    pending: boolean;
+  }> = [];
+  get showFavoriteMosques(): boolean {
+    return this.favoriteSlugs().length > 0;
   }
-  /** Short masjid name for the iqamah column header (e.g. IONA). */
-  iqamahColumnLabel = 'IQAMAH';
 
   private readonly destroyRef = inject(DestroyRef);
   private readonly prayerTimes = inject(PrayerTimesService);
@@ -438,7 +442,7 @@ export class HomeComponent implements OnInit {
           this.fetchTemperature(true);
         }
 
-        if (prev.mosqueIqamahSource !== s.mosqueIqamahSource) {
+        if (!this.sameFavoriteSlugs(prev, s)) {
           this.mosqueRefresh$.next();
         }
 
@@ -491,15 +495,21 @@ export class HomeComponent implements OnInit {
       document.documentElement.classList.remove('theme-ready');
     });
 
+    this.mosqueIqamahService
+      .listMosques()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((mosques) => {
+        this.mosqueCatalog = mosques;
+        this.renderFavoriteCards(new Date());
+      });
+
     this.mosqueRefresh$
       .pipe(
         startWith(undefined),
-        switchMap(() =>
-          this.mosqueIqamahService.loadToday(this.settings.mosqueIqamahSource ?? 'off')
-        ),
+        switchMap(() => this.mosqueIqamahService.loadFavorites(this.favoriteSlugs())),
         takeUntilDestroyed(this.destroyRef)
       )
-      .subscribe((times) => this.applyMosqueTimes(times));
+      .subscribe((times) => this.applyFavoriteTimes(times));
 
     this.loadFromCache();
     this.loadPrayerTimes();
@@ -744,38 +754,77 @@ export class HomeComponent implements OnInit {
     this.updateNextPrayer(today);
     this.updateNightMode(today);
     this.updatePrayerBan(today);
-    this.renderIqamah();
+    this.renderFavoriteCards(today);
   }
 
-  private applyMosqueTimes(times: MosqueIqamahTimes | null): void {
-    const source = this.settings.mosqueIqamahSource ?? 'off';
+  private favoriteSlugs(): string[] {
+    return normalizeFavoriteMosqueSlugs(
+      this.settings.favoriteMosqueSlugs,
+      this.settings.mosqueIqamahSource
+    );
+  }
+
+  private sameFavoriteSlugs(
+    prev: PrayerSettings,
+    next: PrayerSettings
+  ): boolean {
+    const left = normalizeFavoriteMosqueSlugs(prev.favoriteMosqueSlugs, prev.mosqueIqamahSource);
+    const right = normalizeFavoriteMosqueSlugs(next.favoriteMosqueSlugs, next.mosqueIqamahSource);
+    return left.length === right.length && left.every((slug, index) => slug === right[index]);
+  }
+
+  private applyFavoriteTimes(times: Array<MosqueIqamahTimes | null>): void {
     const today = this.prayerTimes.getLocalDateKey();
-    this.mosqueTimes =
-      times && source !== 'off' && times.slug === source && times.date === today ? times : null;
-    this.renderIqamah();
+    const wanted = this.favoriteSlugs();
+    this.favoriteTimes = wanted.map((slug, index) => {
+      const row = times[index];
+      return row && row.slug === slug && row.date === today ? row : null;
+    });
+    this.renderFavoriteCards(new Date());
   }
 
-  private renderIqamah(): void {
-    const times = this.mosqueTimes;
-    if (!times) {
-      this.iqamah = null;
-      this.iqamahColumnLabel = 'IQAMAH';
-      this.cdr.detectChanges();
-      return;
-    }
-    this.iqamahColumnLabel = this.mosqueIqamahService.columnLabel(times.name, times.slug);
-    this.iqamah = {
-      fajr: this.mosqueIqamahService.formatIqamah(times.fajr),
-      dhuhr: this.mosqueIqamahService.formatIqamah(times.dhuhr),
-      asr: this.mosqueIqamahService.formatIqamah(times.asr),
-      maghrib: this.mosqueIqamahService.resolveMaghribIqamah(
-        times.slug,
-        times.maghrib,
-        this.sunsetAtMs
-      ),
-      isha: this.mosqueIqamahService.formatIqamah(times.isha),
-    };
+  private renderFavoriteCards(now: Date): void {
+    const coords = this.settings.coords;
+    const today = this.prayerTimes.getLocalDateKey(now);
+    const cards = this.favoriteSlugs().map((slug, index) => {
+      const mosque = this.mosqueCatalog.find((row) => row.slug === slug);
+      const times = this.favoriteTimes[index];
+      const tomorrowKey = this.shiftLocalDateKey(today, 1);
+      const tomorrow = times ? this.mosqueIqamahService.peekDay(slug, tomorrowKey) : null;
+      const next = this.mosqueIqamahService.nextIqamah(times, now, tomorrow?.fajr);
+      const miles =
+        coords &&
+        mosque?.latitude != null &&
+        mosque?.longitude != null
+          ? formatMiles(
+              milesBetween(coords, { lat: mosque.latitude, lng: mosque.longitude })
+            )
+          : '';
+      const place = [mosque?.city, mosque?.state, miles].filter(Boolean).join(' · ');
+      return {
+        slug,
+        name: mosque?.name || times?.name || slug,
+        place,
+        nextLabel: next ? prayerLabel(this.displayLanguage, next.key) : '',
+        nextTime: next ? `${next.time} ${next.ampm}` : '',
+        countdown: next ? formatIqamahCountdown(next.atMs - now.getTime()) : '',
+        pending: !next && !!times && !tomorrow,
+        milesValue:
+          coords && mosque?.latitude != null && mosque?.longitude != null
+            ? milesBetween(coords, { lat: mosque.latitude, lng: mosque.longitude })
+            : Number.POSITIVE_INFINITY,
+      };
+    });
+    cards.sort((a, b) => a.milesValue - b.milesValue);
+    this.favoriteCards = cards.map(({ milesValue: _milesValue, ...card }) => card);
     this.cdr.detectChanges();
+  }
+
+  private shiftLocalDateKey(dateKey: string, days: number): string {
+    const [y, m, d] = dateKey.split('-').map(Number);
+    const next = new Date(y, m - 1, d);
+    next.setDate(next.getDate() + days);
+    return this.prayerTimes.getLocalDateKey(next);
   }
 
   private splitTime(value: string): { time: string; ampm: string } {
@@ -956,6 +1005,7 @@ export class HomeComponent implements OnInit {
     this.tickPrayerAnnounce(date.getTime());
     this.updateNightMode(date);
     this.updatePrayerBan(date);
+    this.renderFavoriteCards(date);
   }
 
   private updateClockFromDate(date: Date): void {

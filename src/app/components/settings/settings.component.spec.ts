@@ -107,18 +107,27 @@ describe('SettingsComponent', () => {
     expect(component.mosqueIqamahState).toBe('MI');
     expect(component.mosqueIqamahCity).toBe('');
     expect(component.mosqueIqamahCities).toEqual(['Sterling Heights', 'Warren']);
-    expect(component.mosqueIqamahOptions.map((option) => option.value)).toEqual(['off']);
+    expect(component.mosqueIqamahOptions.map((option) => option.value)).toEqual([]);
 
     component.mosqueIqamahCity = 'Warren';
     component.onMosqueCityChange();
 
     expect(component.mosqueIqamahOptions.map((option) => option.value)).toEqual([
-      'off',
       'iona',
       'madania',
     ]);
-    expect(component.mosqueIqamahOptions[1].label).toBe('IONA Masjid');
-    expect(component.mosqueIqamahOptions[2].label).toBe('Madania Masjid');
+    expect(component.mosqueIqamahOptions[0].label).toBe('IONA Masjid');
+    expect(component.mosqueIqamahOptions[1].label).toBe('Madania Masjid');
+  });
+
+  it('keeps favorite masjids on this device selection list', () => {
+    component.mosqueIqamahCity = 'Warren';
+    component.onMosqueCityChange();
+    component.toggleFavoriteMosque('iona');
+    component.toggleFavoriteMosque('madania');
+    expect(component.favoriteMosqueSlugs).toEqual(['iona', 'madania']);
+    component.toggleFavoriteMosque('iona');
+    expect(component.favoriteMosqueSlugs).toEqual(['madania']);
   });
 });
 

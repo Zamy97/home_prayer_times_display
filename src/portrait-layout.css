@@ -113,20 +113,19 @@ app-home.layout-portrait .content > .grid {
   grid-template-rows: repeat(5, minmax(0, 1fr));
 }
 
-app-home.layout-portrait .content > .grid.grid--iqamah {
-  --portrait-name-share: clamp(18%, calc(28% - (var(--prayer-shift) * 0.45)), 38%);
-  grid-template-columns:
-    minmax(0, var(--portrait-name-share))
-    minmax(0, 1fr)
-    minmax(0, 1fr);
+app-home.layout-portrait .content .favoriteMosques,
+app-home.layout-portrait .content.panel-left .favoriteMosques {
+  order: 35;
+  width: 100%;
+  flex: 0 0 auto;
+  border-right: none;
+  border-left: none;
+  border-bottom: 4px solid var(--navy);
+  overflow: visible;
 }
 
-app-home.layout-portrait .grid.grid--iqamah .time {
-  font-size: calc(clamp(26px, 7.2vw, 52px) * var(--scale-prayer-time, 1));
-}
-
-app-home.layout-portrait .grid.grid--iqamah .timeStack > .time {
-  font-size: calc(clamp(22px, 6.2vw, 44px) * var(--scale-prayer-time, 1));
+app-home.layout-portrait .favoriteMosque {
+  flex: 0 0 auto;
 }
 
 app-home.layout-portrait .prayer {
@@ -218,6 +217,11 @@ app-home.layout-portrait.night .panelTempStrip {
 }
 
 app-home.layout-portrait.night .content > .grid {
+  border-bottom-color: var(--seam);
+}
+
+app-home.layout-portrait.night .content .favoriteMosques,
+app-home.layout-portrait.night .content.panel-left .favoriteMosques {
   border-bottom-color: var(--seam);
 }
 

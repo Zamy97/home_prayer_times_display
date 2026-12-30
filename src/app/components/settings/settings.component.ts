@@ -5,11 +5,13 @@ import { CITIES, OTHER_CITY_ID, citiesInState, cityStateOptions } from '../../da
 import { CitiesService } from '../../services/cities.service';
 import { GeoError, GeolocationService } from '../../services/geolocation.service';
 import {
+  FAVORITE_MOSQUE_LIMIT,
   MosqueIqamahService,
   MosqueOption,
   mosqueCityOptions,
   mosqueStateOptions,
   mosquesInCity,
+  normalizeFavoriteMosqueSlugs,
 } from '../../services/mosque-iqamah.service';
 import {
   AsrMethod,
@@ -79,9 +81,9 @@ export class SettingsComponent implements OnInit {
   mosqueCatalog: MosqueOption[] = [];
   mosqueIqamahState = '';
   mosqueIqamahCity = '';
-  mosqueIqamahOptions: Array<{ value: MosqueIqamahSource; label: string }> = [
-    { value: 'off', label: 'Off' },
-  ];
+  mosqueIqamahOptions: Array<{ value: string; label: string }> = [];
+  favoriteMosqueSlugs: string[] = [];
+  readonly favoriteMosqueLimit = FAVORITE_MOSQUE_LIMIT;
 
   get mosqueIqamahStates(): string[] {
     return mosqueStateOptions(this.mosqueCatalog);
@@ -337,6 +339,10 @@ export class SettingsComponent implements OnInit {
     this.method = s.method;
     this.asr = s.asr;
     this.mosqueIqamahSource = s.mosqueIqamahSource ?? 'off';
+    this.favoriteMosqueSlugs = normalizeFavoriteMosqueSlugs(
+      s.favoriteMosqueSlugs,
+      s.mosqueIqamahSource
+    );
     this.mosqueIqamahState = s.mosqueIqamahState ?? '';
     this.mosqueIqamahCity = s.mosqueIqamahCity ?? '';
     this.loadMosqueOptions();
@@ -701,7 +707,8 @@ export class SettingsComponent implements OnInit {
       coords,
       method: this.method,
       asr: this.asr,
-      mosqueIqamahSource: this.mosqueIqamahSource,
+      mosqueIqamahSource: this.favoriteMosqueSlugs[0] ?? 'off',
+      favoriteMosqueSlugs: [...this.favoriteMosqueSlugs],
       mosqueIqamahState: this.mosqueIqamahState || undefined,
       mosqueIqamahCity: this.mosqueIqamahCity || undefined,
       fajrAngle: this.fajrAngle,
@@ -745,10 +752,27 @@ export class SettingsComponent implements OnInit {
     this.rebuildMosqueOptions();
   }
 
+  isFavoriteMosque(slug: string): boolean {
+    return this.favoriteMosqueSlugs.includes(slug);
+  }
+
+  toggleFavoriteMosque(slug: string): void {
+    if (this.isFavoriteMosque(slug)) {
+      this.favoriteMosqueSlugs = this.favoriteMosqueSlugs.filter((item) => item !== slug);
+      return;
+    }
+    if (this.favoriteMosqueSlugs.length >= FAVORITE_MOSQUE_LIMIT) return;
+    this.favoriteMosqueSlugs = [...this.favoriteMosqueSlugs, slug];
+  }
+
+  favoriteMosqueName(slug: string): string {
+    return this.mosqueCatalog.find((mosque) => mosque.slug === slug)?.name ?? slug;
+  }
+
   private loadMosqueOptions(): void {
     this.mosqueIqamahService.listMosques().subscribe((mosques) => {
       this.mosqueCatalog = mosques;
-      const selected = mosques.find((mosque) => mosque.slug === this.mosqueIqamahSource);
+      const selected = mosques.find((mosque) => mosque.slug === this.favoriteMosqueSlugs[0]);
       if (selected?.state) this.mosqueIqamahState = selected.state;
       if (selected) this.mosqueIqamahCity = selected.city?.trim() || 'Other';
       if (!this.mosqueIqamahState) {
@@ -764,20 +788,10 @@ export class SettingsComponent implements OnInit {
 
   private rebuildMosqueOptions(): void {
     const cityMosques = mosquesInCity(this.mosqueCatalog, this.mosqueIqamahState, this.mosqueIqamahCity);
-    const options: Array<{ value: MosqueIqamahSource; label: string }> = [
-      { value: 'off', label: 'Off' },
-      ...cityMosques.map((mosque) => ({
-        value: mosque.slug,
-        label: this.mosqueIqamahService.mosqueCityOptionLabel(mosque),
-      })),
-    ];
-    if (
-      this.mosqueIqamahSource !== 'off' &&
-      !options.some((option) => option.value === this.mosqueIqamahSource)
-    ) {
-      this.mosqueIqamahSource = 'off';
-    }
-    this.mosqueIqamahOptions = options;
+    this.mosqueIqamahOptions = cityMosques.map((mosque) => ({
+      value: mosque.slug,
+      label: this.mosqueIqamahService.mosqueCityOptionLabel(mosque),
+    }));
   }
 
   private parseCoords(): PrayerSettings['coords'] {

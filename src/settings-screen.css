@@ -96,6 +96,53 @@ app-settings .panel--location {
 app-settings .panel--prayer {
   background: linear-gradient(165deg, #f5e4c8 0%, #faefd8 50%, #fdf6ea 100%);
   border-top: 3px solid var(--amber);
+  overflow-y: auto;
+}
+
+app-settings .hint {
+  margin: 4px 0 8px;
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+app-settings .favoriteMosquePicks,
+app-settings .favoriteMosqueChoices {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+app-settings .favoriteMosqueChoices {
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+app-settings .favoriteMosquePick,
+app-settings .favoriteMosqueChoice {
+  width: 100%;
+  text-align: left;
+  border: 1px solid rgba(7, 35, 60, 0.14);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--text);
+  padding: 8px 10px;
+  font: inherit;
+  cursor: pointer;
+}
+
+app-settings .favoriteMosqueChoice.is-on,
+app-settings .favoriteMosquePick {
+  border-color: var(--amber);
+  background: #fff8ec;
+}
+
+app-settings .favoriteMosqueChoice:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 app-settings .panel--display {
