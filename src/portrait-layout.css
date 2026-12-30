@@ -142,6 +142,24 @@ app-home.layout-portrait .content.panel-left .favoriteMosques {
 
 app-home.layout-portrait .favoriteMosque {
   flex: 0 0 auto;
+  container-type: inline-size;
+}
+
+app-home.layout-portrait .favoriteMosqueName {
+  font-size: calc(clamp(18px, 5.4vw, 28px) * var(--scale-prayer-name, 1));
+}
+
+app-home.layout-portrait .favoriteMosqueTime {
+  font-size: calc(clamp(26px, 8vw, 42px) * var(--scale-prayer-time, 1));
+}
+
+app-home.layout-portrait .favoriteMosquePrayer,
+app-home.layout-portrait .favoriteMosqueCountdown {
+  font-size: calc(clamp(14px, 3.8vw, 20px) * var(--scale-prayer-time, 1));
+}
+
+app-home.layout-portrait .favoriteMosquePlace {
+  font-size: clamp(13px, 3.4vw, 16px);
 }
 
 app-home.layout-portrait .prayer {

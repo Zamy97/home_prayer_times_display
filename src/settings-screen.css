@@ -80,7 +80,10 @@ app-settings .panel {
   gap: 8px;
   min-width: 0;
   min-height: 0;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   border-right: 1px solid rgba(7, 35, 60, 0.08);
 }
 
@@ -106,8 +109,7 @@ app-settings .hint {
   line-height: 1.35;
 }
 
-app-settings .favoriteMosquePicks,
-app-settings .favoriteMosqueChoices {
+app-settings .favoriteMosquePicks {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -116,33 +118,16 @@ app-settings .favoriteMosqueChoices {
   list-style: none;
 }
 
-app-settings .favoriteMosqueChoices {
-  max-height: 220px;
-  overflow-y: auto;
-}
-
-app-settings .favoriteMosquePick,
-app-settings .favoriteMosqueChoice {
+app-settings .favoriteMosquePick {
   width: 100%;
   text-align: left;
-  border: 1px solid rgba(7, 35, 60, 0.14);
+  border: 1px solid var(--amber);
   border-radius: 8px;
-  background: #fff;
+  background: #fff8ec;
   color: var(--text);
   padding: 8px 10px;
   font: inherit;
   cursor: pointer;
-}
-
-app-settings .favoriteMosqueChoice.is-on,
-app-settings .favoriteMosquePick {
-  border-color: var(--amber);
-  background: #fff8ec;
-}
-
-app-settings .favoriteMosqueChoice:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 
 app-settings .panel--display {
@@ -238,14 +223,14 @@ app-settings .lookRows {
 
 app-settings .lookRow {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 8px;
-  align-items: stretch;
+  grid-template-columns: 44px repeat(2, minmax(0, 1fr));
+  gap: 6px 8px;
+  align-items: end;
 }
 
 app-settings .displayGroup--full .lookRow--with-hourly,
 app-settings .displayGroup--simple .lookRow--with-hourly {
-  grid-template-columns: 1fr;
+  grid-template-columns: 44px repeat(3, minmax(0, 1fr));
 }
 
 app-settings .lookRowLabel {
@@ -254,6 +239,26 @@ app-settings .lookRowLabel {
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--muted);
+  padding-bottom: 6px;
+}
+
+app-settings .displayGroups--both-looks .displayGroup--look {
+  grid-column: auto;
+}
+
+app-settings .displayGroups--both-looks .lookRow,
+app-settings .displayGroups--both-looks .displayGroup--full .lookRow--with-hourly,
+app-settings .displayGroups--both-looks .displayGroup--simple .lookRow--with-hourly {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+
+app-settings .displayGroups--both-looks .lookRowLabel,
+app-settings .displayGroups--both-looks .lookRow--with-hourly .field:last-child {
+  grid-column: 1 / -1;
+}
+
+app-settings .displayGroups--both-looks .lookRowLabel {
   padding-bottom: 0;
 }
 
@@ -261,11 +266,14 @@ app-settings .displayGroup--sizes {
   grid-column: 1 / -1;
 }
 
-app-settings .sizingBtnRow--2,
 app-settings .sizingBtnRow {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+app-settings .sizingBtnRow--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 app-settings .sizingBtn {

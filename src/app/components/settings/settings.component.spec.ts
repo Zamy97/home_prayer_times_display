@@ -118,6 +118,16 @@ describe('SettingsComponent', () => {
     ]);
     expect(component.mosqueIqamahOptions[0].label).toBe('IONA Masjid');
     expect(component.mosqueIqamahOptions[1].label).toBe('Madania Masjid');
+    fixture.detectChanges();
+    const dropdown = (fixture.nativeElement as HTMLElement).querySelector(
+      'select[name="mosquePick"]'
+    ) as HTMLSelectElement;
+    expect(dropdown).toBeTruthy();
+    expect(Array.from(dropdown.options).map((option) => option.textContent?.trim())).toEqual([
+      'Select a masjid',
+      'IONA Masjid',
+      'Madania Masjid',
+    ]);
   });
 
   it('keeps favorite masjids on this device selection list', () => {
@@ -126,8 +136,10 @@ describe('SettingsComponent', () => {
     component.toggleFavoriteMosque('iona');
     component.toggleFavoriteMosque('madania');
     expect(component.favoriteMosqueSlugs).toEqual(['iona', 'madania']);
+    expect(component.availableMosqueOptions).toEqual([]);
     component.toggleFavoriteMosque('iona');
     expect(component.favoriteMosqueSlugs).toEqual(['madania']);
+    expect(component.availableMosqueOptions.map((option) => option.value)).toEqual(['iona']);
   });
 });
 

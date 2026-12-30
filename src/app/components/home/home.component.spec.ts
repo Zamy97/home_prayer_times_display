@@ -271,6 +271,9 @@ describe('HomeComponent', () => {
     ).map((el) => el.textContent?.trim());
     expect(names.sort()).toEqual(['IONA Masjid', 'Madania Masjid']);
     expect(
+      (fixture.nativeElement as HTMLElement).querySelector('.favoriteMosqueTime')?.textContent?.trim()
+    ).toBe('8:30 PM');
+    expect(
       (fixture.nativeElement as HTMLElement).querySelectorAll('.iqamah-cell').length
     ).toBe(0);
   });

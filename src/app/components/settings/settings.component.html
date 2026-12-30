@@ -193,19 +193,20 @@
               }
             </ul>
           }
-          <div class="favoriteMosqueChoices" [class.is-disabled]="!mosqueIqamahCity">
-            @for (option of mosqueIqamahOptions; track option.value) {
-              <button
-                type="button"
-                class="favoriteMosqueChoice"
-                [class.is-on]="isFavoriteMosque(option.value)"
-                [disabled]="!mosqueIqamahCity || (!isFavoriteMosque(option.value) && favoriteMosqueSlugs.length >= favoriteMosqueLimit)"
-                (click)="toggleFavoriteMosque(option.value)"
-              >
-                {{ isFavoriteMosque(option.value) ? '★' : '☆' }} {{ option.label }}
-              </button>
-            }
-          </div>
+          <label class="field">
+            <span class="label">Add a masjid</span>
+            <select
+              class="input"
+              name="mosquePick"
+              [disabled]="mosquePickDisabled"
+              (change)="onMosqueSelect($event)"
+            >
+              <option value="">{{ mosqueIqamahCity ? (favoriteMosqueSlugs.length >= favoriteMosqueLimit ? 'Favorite limit reached' : 'Select a masjid') : 'Pick a city first' }}</option>
+              @for (option of availableMosqueOptions; track option.value) {
+                <option [value]="option.value">{{ option.label }}</option>
+              }
+            </select>
+          </label>
         </div>
       </div>
     </section>
@@ -216,7 +217,10 @@
         Display
       </h2>
 
-      <div class="displayGroups">
+      <div
+        class="displayGroups"
+        [class.displayGroups--both-looks]="showFullBoardControls && showSimpleControls"
+      >
         <div class="displayGroup">
           <h3 class="displayGroupTitle" title="How the board is arranged on the wall.">Layout</h3>
           <div class="displayGrid displayGrid--3">

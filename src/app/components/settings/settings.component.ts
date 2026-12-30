@@ -85,6 +85,14 @@ export class SettingsComponent implements OnInit {
   favoriteMosqueSlugs: string[] = [];
   readonly favoriteMosqueLimit = FAVORITE_MOSQUE_LIMIT;
 
+  get availableMosqueOptions(): Array<{ value: string; label: string }> {
+    return this.mosqueIqamahOptions.filter((option) => !this.favoriteMosqueSlugs.includes(option.value));
+  }
+
+  get mosquePickDisabled(): boolean {
+    return !this.mosqueIqamahCity || this.favoriteMosqueSlugs.length >= this.favoriteMosqueLimit;
+  }
+
   get mosqueIqamahStates(): string[] {
     return mosqueStateOptions(this.mosqueCatalog);
   }
@@ -750,6 +758,14 @@ export class SettingsComponent implements OnInit {
 
   onMosqueCityChange(): void {
     this.rebuildMosqueOptions();
+  }
+
+  onMosqueSelect(event: Event): void {
+    const select = event.target as HTMLSelectElement;
+    const slug = select.value;
+    select.value = '';
+    if (!slug) return;
+    this.toggleFavoriteMosque(slug);
   }
 
   isFavoriteMosque(slug: string): boolean {

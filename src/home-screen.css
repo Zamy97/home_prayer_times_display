@@ -334,15 +334,16 @@ app-home .favoriteMosques {
 app-home .favoriteMosque {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 4px;
+  justify-content: space-between;
+  gap: clamp(3px, 0.55vh, 7px);
   flex: 1 1 0;
   min-height: 0;
-  padding: clamp(8px, 1.1vh, 12px) clamp(10px, 0.9vw, 14px);
+  padding: clamp(7px, 0.9vh, 11px) clamp(10px, 0.9vw, 14px);
   border-radius: 14px;
   background: var(--navy);
   color: var(--clock-on-dark, #fff);
   border-left: 6px solid var(--clock-color, #111);
+  container-type: size;
 }
 
 app-home .favoriteMosqueHead {
@@ -355,9 +356,9 @@ app-home .favoriteMosqueHead {
 app-home .favoriteMosqueName {
   margin: 0;
   min-width: 0;
-  font-size: calc(clamp(15px, 1.55vw, 22px) * var(--scale-prayer-name, 1));
+  font-size: calc(clamp(16px, min(9.6cqi, 16cqh), 36px) * var(--scale-prayer-name, 1));
   font-weight: 800;
-  line-height: 1.2;
+  line-height: 1.12;
   white-space: normal;
   overflow-wrap: break-word;
   text-wrap: balance;
@@ -365,31 +366,53 @@ app-home .favoriteMosqueName {
 
 app-home .favoriteMosqueStar {
   color: var(--clock-color, #c9a227);
-  font-size: clamp(14px, 1.4vw, 20px);
+  font-size: clamp(16px, min(5.4cqi, 12cqh), 28px);
 }
 
 app-home .favoriteMosquePlace {
   margin: 0;
-  font-size: clamp(11px, 1.1vw, 15px);
+  font-size: clamp(12px, min(4.8cqi, 9cqh), 20px);
   opacity: 0.78;
 }
 
 app-home .favoriteMosqueNext {
   display: flex;
-  align-items: baseline;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 8px;
   margin-top: 2px;
-  padding: 6px 8px;
+  padding: clamp(5px, 0.65vh, 8px) clamp(8px, 2.2cqi, 11px);
   border-radius: 10px;
   background: color-mix(in srgb, var(--clock-on-dark, #fff) 12%, transparent);
-  font-size: calc(clamp(13px, 1.35vw, 20px) * var(--scale-prayer-time, 1));
   font-weight: 700;
+}
+
+app-home .favoriteMosqueIqamah {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+app-home .favoriteMosquePrayer {
+  font-size: calc(clamp(13px, min(5.6cqi, 12cqh), 26px) * var(--scale-prayer-label, 1));
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+}
+
+app-home .favoriteMosqueTime {
+  font-size: calc(clamp(22px, min(14.4cqi, 24cqh), 54px) * var(--scale-prayer-time, 1));
+  font-weight: 800;
+  line-height: 0.95;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 app-home .favoriteMosqueCountdown {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+  font-size: calc(clamp(13px, min(5.8cqi, 13cqh), 28px) * var(--scale-prayer-time, 1));
+  padding-bottom: 2px;
 }
 
 app-home .cell {
