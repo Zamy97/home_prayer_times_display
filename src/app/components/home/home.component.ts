@@ -347,6 +347,7 @@ export class HomeComponent implements OnInit {
     place: string;
     nextLabel: string;
     nextTime: string;
+    nextAmpm: string;
     countdown: string;
     pending: boolean;
   }> = [];
@@ -867,7 +868,8 @@ export class HomeComponent implements OnInit {
         name: mosque?.name || times?.name || slug,
         place,
         nextLabel: next ? prayerLabel(this.displayLanguage, next.key) : '',
-        nextTime: next ? `${next.time} ${next.ampm}` : '',
+        nextTime: next ? next.time : '',
+        nextAmpm: next ? next.ampm : '',
         countdown: next ? formatIqamahCountdown(next.atMs - now.getTime()) : '',
         pending: !next && !!times && !tomorrow,
         milesValue:

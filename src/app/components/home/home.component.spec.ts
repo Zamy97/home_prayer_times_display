@@ -265,14 +265,18 @@ describe('HomeComponent', () => {
       'IONA Masjid',
       'Madania Masjid',
     ]);
-    expect(component.favoriteCards[0]?.nextTime).toBe('8:30 PM');
+    expect(component.favoriteCards[0]?.nextTime).toBe('8:30');
+    expect(component.favoriteCards[0]?.nextAmpm).toBe('PM');
     const names = Array.from(
       (fixture.nativeElement as HTMLElement).querySelectorAll('.favoriteMosqueName')
     ).map((el) => el.textContent?.trim());
     expect(names.sort()).toEqual(['IONA Masjid', 'Madania Masjid']);
     expect(
       (fixture.nativeElement as HTMLElement).querySelector('.favoriteMosqueTime')?.textContent?.trim()
-    ).toBe('8:30 PM');
+    ).toBe('8:30PM');
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('.favoriteMosqueTime .ampm')?.textContent?.trim()
+    ).toBe('PM');
     expect(
       (fixture.nativeElement as HTMLElement).querySelectorAll('.iqamah-cell').length
     ).toBe(0);

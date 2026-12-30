@@ -295,7 +295,9 @@
               @if (card.nextTime) {
                 <span class="favoriteMosquePrayer">{{ card.nextLabel }}</span>
                 <span class="favoriteMosqueCountdown">{{ card.countdown }}</span>
-                <span class="favoriteMosqueTime">{{ card.nextTime }}</span>
+                <span class="favoriteMosqueTime"
+                  >{{ card.nextTime }}<span class="ampm">{{ card.nextAmpm }}</span></span
+                >
               } @else if (card.pending) {
                 <span class="favoriteMosquePrayer">Loading iqamah…</span>
               } @else {
