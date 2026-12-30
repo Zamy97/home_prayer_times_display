@@ -644,7 +644,7 @@
             <div>
               <h2 id="prayerSizingStudioTitle" class="sizingStudioTitle">Prayer panel sizing</h2>
               <p class="sizingStudioHint">
-                Slide left / right to balance name vs time columns (works in landscape and portrait). Times grow inside each row — 60–250%.
+                Slide left / right to move the prayer panel across the board (works in landscape and portrait). Times grow inside each row — 60–250%.
               </p>
             </div>
             <div class="sizingStudioPrayerDockActions">
@@ -709,6 +709,38 @@
                   [ngModel]="prayerScalePercent(item.key)"
                   (ngModelChange)="onPrayerScaleInput(item.key, $event)"
                   [name]="'prayer-scale-' + item.key"
+                />
+              </label>
+            }
+            @if (showFavoriteIqamahScale) {
+              <label class="scaleField scaleField--dock">
+                <span class="scaleFieldTop">
+                  <span class="label">Favorite iqamah times</span>
+                  <span class="scaleInputWrap">
+                    <input
+                      class="scalePercentInput"
+                      type="number"
+                      [min]="scaleMin * 100"
+                      [max]="scaleMax * 100"
+                      [step]="scaleStep * 100"
+                      [value]="prayerScalePercent('iqamahTimes')"
+                      (change)="onPrayerScaleTyped('iqamahTimes', $any($event.target).value)"
+                      name="prayer-scale-input-iqamahTimes"
+                      inputmode="numeric"
+                      aria-label="Favorite iqamah times size percent"
+                    />
+                    <span class="scalePercentSuffix">%</span>
+                  </span>
+                </span>
+                <input
+                  class="scaleSlider"
+                  type="range"
+                  [min]="scaleMin * 100"
+                  [max]="scaleMax * 100"
+                  [step]="scaleStep * 100"
+                  [ngModel]="prayerScalePercent('iqamahTimes')"
+                  (ngModelChange)="onPrayerScaleInput('iqamahTimes', $event)"
+                  name="prayer-scale-iqamahTimes"
                 />
               </label>
             }

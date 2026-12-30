@@ -226,9 +226,9 @@ app-home .content {
   display: grid;
   /* Prayer share starts ~39%; --prayer-shift slides it toward the clock. */
   --prayer-col: clamp(
-    32%,
+    16%,
     calc(var(--prayer-share) + var(--iqamah-boost) + var(--prayer-shift) - var(--night-clock-boost)),
-    72%
+    86%
   );
   --clock-col: calc(100% - var(--prayer-col));
   grid-template-columns: minmax(0, var(--prayer-col)) minmax(0, var(--clock-col));
@@ -266,18 +266,18 @@ app-home .content.has-iqamah-col {
 app-home .content.has-favorites-col {
   --favorites-col: clamp(240px, 26%, 372px);
   --prayer-col: clamp(
-    36%,
+    18%,
     calc(40% + var(--prayer-shift)),
-    48%
+    72%
   );
   grid-template-columns:
     minmax(0, var(--prayer-col))
     minmax(220px, var(--favorites-col))
-    minmax(0, 1fr);
+    minmax(160px, 1fr);
 }
 app-home .content.panel-left.has-favorites-col {
   grid-template-columns:
-    minmax(0, 1fr)
+    minmax(160px, 1fr)
     minmax(0, var(--prayer-col))
     minmax(220px, var(--favorites-col));
 }
@@ -356,7 +356,7 @@ app-home .favoriteMosqueHead {
 app-home .favoriteMosqueName {
   margin: 0;
   min-width: 0;
-  font-size: calc(clamp(16px, min(9.6cqi, 16cqh), 36px) * var(--scale-prayer-name, 1));
+  font-size: calc(clamp(17px, min(11.2cqi, 18.5cqh), 40px) * var(--scale-prayer-name, 1));
   font-weight: 800;
   line-height: 1.12;
   white-space: normal;
@@ -390,7 +390,7 @@ app-home .favoriteMosquePrayer {
 
 app-home .favoriteMosqueTime {
   grid-column: 1 / -1;
-  font-size: calc(clamp(26px, min(18.5cqi, 32cqh), 64px) * var(--scale-prayer-time, 1));
+  font-size: calc(clamp(26px, min(18.5cqi, 32cqh), 64px) * var(--scale-iqamah-time, 1));
   font-weight: 800;
   line-height: 0.95;
   font-variant-numeric: tabular-nums;
@@ -402,6 +402,32 @@ app-home .favoriteMosqueCountdown {
   font-variant-numeric: tabular-nums;
   font-size: calc(clamp(13px, min(5.8cqi, 13cqh), 28px) * var(--scale-prayer-time, 1));
   justify-self: end;
+}
+
+/* Short landscape boards: keep five wrapped names from clipping the iqamah time. */
+@media (max-height: 560px) {
+  app-home:not(.layout-portrait) .content .favoriteMosques,
+  app-home:not(.layout-portrait) .content.panel-left .favoriteMosques {
+    gap: 4px;
+    padding: 6px;
+  }
+
+  app-home:not(.layout-portrait) .favoriteMosque {
+    gap: 1px;
+    padding: 3px 8px;
+  }
+
+  app-home:not(.layout-portrait) .favoriteMosqueNext {
+    padding: 2px 7px;
+  }
+
+  app-home:not(.layout-portrait) .favoriteMosqueName {
+    font-size: calc(clamp(15px, min(11.2cqi, 18.5cqh), 40px) * var(--scale-prayer-name, 1));
+  }
+
+  app-home:not(.layout-portrait) .favoriteMosqueTime {
+    font-size: calc(clamp(22px, min(16.5cqi, 28cqh), 64px) * var(--scale-iqamah-time, 1));
+  }
 }
 
 app-home .cell {

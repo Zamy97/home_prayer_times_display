@@ -245,6 +245,13 @@ export class HomeComponent implements OnInit {
     return String(this.settings.prayerPanelScale?.labels ?? 1);
   }
 
+  @HostBinding('style.--scale-iqamah-time')
+  get scaleIqamahTime(): string {
+    return String(
+      this.settings.prayerPanelScale?.iqamahTimes ?? this.settings.prayerPanelScale?.times ?? 1
+    );
+  }
+
   /** Extra board % given to the prayer grid so mosque iqamah can sit beside start times. */
   @HostBinding('style.--prayer-shift')
   get prayerShift(): string {

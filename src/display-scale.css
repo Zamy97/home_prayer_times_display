@@ -10,6 +10,7 @@ app-home {
   --scale-prayer-name: 1;
   --scale-prayer-time: 1;
   --scale-prayer-label: 1;
+  --scale-iqamah-time: 1;
   /* Extra % of the board given to the prayer grid (from settings). */
   --prayer-shift: 0%;
   --prayer-share: 38.75%;

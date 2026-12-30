@@ -108,13 +108,13 @@ app-home.layout-portrait .content > .grid {
    * Left/right shift (same setting as landscape): positive --prayer-shift
    * gives more width to Starts / Iqamah; negative gives more to the name column.
    */
-  --portrait-name-share: clamp(26%, calc(40% - (var(--prayer-shift) * 0.55)), 52%);
+  --portrait-name-share: clamp(16%, calc(40% - (var(--prayer-shift) * 0.55)), 62%);
   grid-template-columns: minmax(0, var(--portrait-name-share)) minmax(0, 1fr);
   grid-template-rows: repeat(5, minmax(0, 1fr));
 }
 
 app-home.layout-portrait .content > .grid.grid--iqamah {
-  --portrait-name-share: clamp(18%, calc(28% - (var(--prayer-shift) * 0.45)), 38%);
+  --portrait-name-share: clamp(12%, calc(28% - (var(--prayer-shift) * 0.45)), 46%);
   grid-template-columns:
     minmax(0, var(--portrait-name-share))
     minmax(0, 1fr)
@@ -146,11 +146,11 @@ app-home.layout-portrait .favoriteMosque {
 }
 
 app-home.layout-portrait .favoriteMosqueName {
-  font-size: calc(clamp(18px, 5.4vw, 28px) * var(--scale-prayer-name, 1));
+  font-size: calc(clamp(19px, 6.2vw, 32px) * var(--scale-prayer-name, 1));
 }
 
 app-home.layout-portrait .favoriteMosqueTime {
-  font-size: calc(clamp(28px, 9vw, 46px) * var(--scale-prayer-time, 1));
+  font-size: calc(clamp(28px, 9vw, 46px) * var(--scale-iqamah-time, 1));
 }
 
 app-home.layout-portrait .favoriteMosquePrayer,

@@ -80,7 +80,7 @@ export const PANEL_SCALE_STEP = CLOCK_PANEL_SCALE_STEP;
  * Extra board width given to the prayer grid, in percentage points.
  * Positive slides the grid toward the clock so a mosque-iqamah column can fit.
  */
-export const PRAYER_PANEL_SHIFT_MIN = -20;
+export const PRAYER_PANEL_SHIFT_MIN = -40;
 export const PRAYER_PANEL_SHIFT_MAX = 40;
 export const DEFAULT_PRAYER_PANEL_SHIFT = 0;
 
@@ -123,18 +123,21 @@ export type PrayerPanelScale = {
   names: number;
   times: number;
   labels: number;
+  /** Next-iqamah times on favorite masjid cards (two or more favorites). */
+  iqamahTimes: number;
 };
 
 export const DEFAULT_PRAYER_PANEL_SCALE: PrayerPanelScale = {
   names: 1,
   times: 1,
   labels: 1,
+  iqamahTimes: 1,
 };
 
 /** One-time upgrade path for settings saved before per-element sizing sliders existed. */
 const LEGACY_MONITOR_PRESETS: Record<
   string,
-  { clock: ClockPanelScale; prayer: PrayerPanelScale }
+  { clock: ClockPanelScale; prayer: Omit<PrayerPanelScale, 'iqamahTimes'> }
 > = {
   '14': {
     clock: { date: 0.74, temp: 0.78, clock: 1, clockDouble: 1, countdown: 0.74, sun: 0.74 },
@@ -172,7 +175,7 @@ const LEGACY_MONITOR_PRESETS: Record<
 
 function migrateLegacyMonitorPreset(monitorSize: unknown): {
   clock: ClockPanelScale;
-  prayer: PrayerPanelScale;
+  prayer: Omit<PrayerPanelScale, 'iqamahTimes'>;
 } | null {
   if (typeof monitorSize !== 'string') return null;
   return LEGACY_MONITOR_PRESETS[monitorSize] ?? null;
@@ -256,11 +259,16 @@ function isPrayerPanelScale(value: unknown): value is PrayerPanelScale {
   );
 }
 
-function normalizePrayerPanelScale(scale: PrayerPanelScale): PrayerPanelScale {
+function normalizePrayerPanelScale(
+  scale: Omit<PrayerPanelScale, 'iqamahTimes'> & { iqamahTimes?: number }
+): PrayerPanelScale {
+  const times = clampScale(scale.times);
   return {
     names: clampScale(scale.names),
-    times: clampScale(scale.times),
+    times,
     labels: clampScale(scale.labels),
+    // Older saves sized favorite iqamah times with the prayer-time slider.
+    iqamahTimes: clampScale(typeof scale.iqamahTimes === 'number' ? scale.iqamahTimes : times),
   };
 }
 

@@ -173,7 +173,7 @@ export class SettingsComponent implements OnInit {
     { key: 'labels', label: 'Card labels (SUNSET, FAJR, …)' },
   ];
 
-  readonly prayerPanelScaleOptions: Array<{ key: keyof PrayerPanelScale; label: string }> = [
+  readonly prayerPanelScaleOptions: Array<{ key: 'names' | 'times' | 'labels'; label: string }> = [
     { key: 'names', label: 'Prayer names' },
     { key: 'times', label: 'Prayer times' },
     { key: 'labels', label: 'Column labels (Starts)' },
@@ -510,8 +510,12 @@ export class SettingsComponent implements OnInit {
     return Math.round(this.clockPanelScale[key] * 100);
   }
 
+  get showFavoriteIqamahScale(): boolean {
+    return this.favoriteMosqueSlugs.length > 1;
+  }
+
   prayerScalePercent(key: keyof PrayerPanelScale): number {
-    return Math.round(this.prayerPanelScale[key] * 100);
+    return Math.round((this.prayerPanelScale[key] ?? 1) * 100);
   }
 
   sleepScalePercent(key: keyof SleepModeScale): number {

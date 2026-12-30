@@ -69,6 +69,23 @@ describe('SettingsComponent', () => {
     expect(component.prayerShiftSlider).toBe(-18);
   });
 
+  it('lets the prayer panel slide fully left and fully right', () => {
+    component.panelLeft = true;
+    component.onPrayerShiftSlider(-40);
+    expect(component.prayerShiftSlider).toBe(-40);
+    expect(component.prayerPanelShift).toBe(40);
+    component.onPrayerShiftSlider(40);
+    expect(component.prayerShiftSlider).toBe(40);
+    expect(component.prayerPanelShift).toBe(-40);
+  });
+
+  it('shows a separate iqamah size control when two or more masjids are favorited', () => {
+    component.favoriteMosqueSlugs = ['iona'];
+    expect(component.showFavoriteIqamahScale).toBeFalse();
+    component.favoriteMosqueSlugs = ['iona', 'madania'];
+    expect(component.showFavoriteIqamahScale).toBeTrue();
+  });
+
   it('offers location cities only after a state is chosen', () => {
     expect(component.locationState).toBe('MI');
     expect(component.locationCities.map((city) => city.cityName)).toContain('Warren');
