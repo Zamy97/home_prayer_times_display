@@ -248,7 +248,8 @@ app-home.night .sunBar .sunTime .ampm {
 app-home.night .content {
   --night-clock-boost: 3%;
 }
-app-home.night .content.has-iqamah-col {
+app-home.night .content.has-iqamah-col,
+app-home.night .content.has-favorites-col {
   --night-clock-boost: 0%;
 }
 

@@ -134,20 +134,28 @@ describe('HomeComponent', () => {
                   latitude: 42.50325,
                   longitude: -83.06729,
                 },
-              ]),
-            loadFavorites: () =>
-              of([
                 {
-                  slug: 'iona',
-                  name: 'IONA Masjid',
+                  slug: 'madania',
+                  name: 'Madania Masjid',
+                  city: 'Warren',
+                  state: 'MI',
+                  latitude: 42.49,
+                  longitude: -83.03,
+                },
+              ]),
+            loadFavorites: (slugs: string[]) =>
+              of(
+                slugs.map((slug) => ({
+                  slug,
+                  name: slug === 'madania' ? 'Madania Masjid' : 'IONA Masjid',
                   date: '2026-10-14',
                   fajr: '06:45',
                   dhuhr: '14:00',
                   asr: '17:30',
                   maghrib: '19:00',
                   isha: '20:30',
-                },
-              ]),
+                }))
+              ),
             peekDay: () => null,
             nextIqamah: () => ({
               key: 'isha',
@@ -211,21 +219,69 @@ describe('HomeComponent', () => {
     expect(component.prayerShift).toBe('0%');
   });
 
-  it('shows favorite masjid cards with the next iqamah', () => {
+  it('shows one chosen masjid as an iqamah column next to each start time', () => {
+    expect(component.showIqamahColumn).toBeTrue();
+    expect(component.showFavoriteMosques).toBeFalse();
+    expect(component.iqamahColumnLabel).toBe('IONA');
+    expect(component.iqamah?.fajr).toEqual({ time: '6:45', ampm: 'AM' });
+    expect(component.iqamah?.dhuhr).toEqual({ time: '2:00', ampm: 'PM' });
+    expect(component.iqamah?.asr).toEqual({ time: '5:30', ampm: 'PM' });
+    expect(component.iqamah?.maghrib).toEqual({ time: '7:00', ampm: 'PM' });
+    expect(component.iqamah?.isha).toEqual({ time: '8:30', ampm: 'PM' });
+    const times = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('.iqamah-cell .time')
+    ).map((el) => el.textContent?.replace(/\s+/g, ''));
+    expect(times).toEqual(['6:45AM', '2:00PM', '5:30PM', '7:00PM', '8:30PM']);
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('.favoriteMosque').length
+    ).toBe(0);
+  });
+
+  it('hides the iqamah column when the masjid has no times for today', () => {
+    component.iqamah = {
+      fajr: null,
+      dhuhr: null,
+      asr: null,
+      maghrib: null,
+      isha: null,
+    };
+    fixture.detectChanges();
+    expect(component.showIqamahColumn).toBeFalse();
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('.iqamah-cell').length
+    ).toBe(0);
+  });
+
+  it('shows favorite masjid cards when two or more masjids are chosen', () => {
+    settingsSubject.next({
+      ...settingsWithCoords,
+      favoriteMosqueSlugs: ['iona', 'madania'],
+      mosqueIqamahSource: 'iona',
+    });
+    fixture.detectChanges();
+    expect(component.showIqamahColumn).toBeFalse();
     expect(component.showFavoriteMosques).toBeTrue();
-    expect(component.favoriteCards[0]?.name).toBe('IONA Masjid');
+    expect(component.favoriteCards.map((card) => card.name).sort()).toEqual([
+      'IONA Masjid',
+      'Madania Masjid',
+    ]);
     expect(component.favoriteCards[0]?.nextTime).toBe('8:30 PM');
     const names = Array.from(
       (fixture.nativeElement as HTMLElement).querySelectorAll('.favoriteMosqueName')
     ).map((el) => el.textContent?.trim());
-    expect(names).toEqual(['IONA Masjid']);
+    expect(names.sort()).toEqual(['IONA Masjid', 'Madania Masjid']);
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('.iqamah-cell').length
+    ).toBe(0);
   });
 
   it('hides favorite masjid cards when none are chosen', () => {
     component.settings = { ...component.settings, favoriteMosqueSlugs: [], mosqueIqamahSource: 'off' };
     component.favoriteCards = [];
+    component.iqamah = null;
     fixture.detectChanges();
     expect(component.showFavoriteMosques).toBeFalse();
+    expect(component.showIqamahColumn).toBeFalse();
     expect(
       (fixture.nativeElement as HTMLElement).querySelectorAll('.favoriteMosque').length
     ).toBe(0);

@@ -314,6 +314,24 @@ export class HomeComponent implements OnInit {
 
   private mosqueCatalog: MosqueOption[] = [];
   private favoriteTimes: Array<MosqueIqamahTimes | null> = [];
+  private mosqueTimes: MosqueIqamahTimes | null = null;
+
+  /** Mosque iqamah overlay (12-hour). Null when Off or the API has no day; empty times hide the column. */
+  iqamah: {
+    fajr: { time: string; ampm: string } | null;
+    dhuhr: { time: string; ampm: string } | null;
+    asr: { time: string; ampm: string } | null;
+    maghrib: { time: string; ampm: string } | null;
+    isha: { time: string; ampm: string } | null;
+  } | null = null;
+  /** Third prayer-grid column is showing mosque iqamah times. */
+  get showIqamahColumn(): boolean {
+    if (this.favoriteSlugs().length !== 1) return false;
+    const row = this.iqamah;
+    return !!(row && (row.fajr || row.dhuhr || row.asr || row.maghrib || row.isha));
+  }
+  /** Short masjid name for the iqamah column header (e.g. IONA). */
+  iqamahColumnLabel = 'IQAMAH';
 
   /** Favorite masjid cards: next posted iqamah, countdown, and distance. */
   favoriteCards: Array<{
@@ -326,7 +344,7 @@ export class HomeComponent implements OnInit {
     pending: boolean;
   }> = [];
   get showFavoriteMosques(): boolean {
-    return this.favoriteSlugs().length > 0;
+    return this.favoriteSlugs().length > 1;
   }
 
   private readonly destroyRef = inject(DestroyRef);
@@ -500,7 +518,7 @@ export class HomeComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((mosques) => {
         this.mosqueCatalog = mosques;
-        this.renderFavoriteCards(new Date());
+        this.renderMosqueBoard(new Date());
       });
 
     this.mosqueRefresh$
@@ -754,7 +772,7 @@ export class HomeComponent implements OnInit {
     this.updateNextPrayer(today);
     this.updateNightMode(today);
     this.updatePrayerBan(today);
-    this.renderFavoriteCards(today);
+    this.renderMosqueBoard(today);
   }
 
   private favoriteSlugs(): string[] {
@@ -780,7 +798,43 @@ export class HomeComponent implements OnInit {
       const row = times[index];
       return row && row.slug === slug && row.date === today ? row : null;
     });
-    this.renderFavoriteCards(new Date());
+    this.mosqueTimes = wanted.length === 1 ? this.favoriteTimes[0] : null;
+    this.renderMosqueBoard(new Date());
+  }
+
+  private renderMosqueBoard(now: Date): void {
+    if (this.favoriteSlugs().length === 1) {
+      this.favoriteCards = [];
+      this.renderIqamah();
+      return;
+    }
+    this.iqamah = null;
+    this.iqamahColumnLabel = 'IQAMAH';
+    this.mosqueTimes = null;
+    this.renderFavoriteCards(now);
+  }
+
+  private renderIqamah(): void {
+    const times = this.mosqueTimes;
+    if (!times || this.favoriteSlugs().length !== 1) {
+      this.iqamah = null;
+      this.iqamahColumnLabel = 'IQAMAH';
+      this.cdr.detectChanges();
+      return;
+    }
+    this.iqamahColumnLabel = this.mosqueIqamahService.columnLabel(times.name, times.slug);
+    this.iqamah = {
+      fajr: this.mosqueIqamahService.formatIqamah(times.fajr),
+      dhuhr: this.mosqueIqamahService.formatIqamah(times.dhuhr),
+      asr: this.mosqueIqamahService.formatIqamah(times.asr),
+      maghrib: this.mosqueIqamahService.resolveMaghribIqamah(
+        times.slug,
+        times.maghrib,
+        this.sunsetAtMs
+      ),
+      isha: this.mosqueIqamahService.formatIqamah(times.isha),
+    };
+    this.cdr.detectChanges();
   }
 
   private renderFavoriteCards(now: Date): void {
@@ -1005,7 +1059,7 @@ export class HomeComponent implements OnInit {
     this.tickPrayerAnnounce(date.getTime());
     this.updateNightMode(date);
     this.updatePrayerBan(date);
-    this.renderFavoriteCards(date);
+    this.renderMosqueBoard(date);
   }
 
   private updateClockFromDate(date: Date): void {

@@ -257,8 +257,13 @@ app-home .content.panel-left {
   grid-template-columns: minmax(0, var(--clock-col)) minmax(0, var(--prayer-col));
 }
 
-/* Favorite masjid cards sit beside the prayer grid. Clock side still follows the setting. */
+/* Mosque iqamah: give the prayer grid more of the board so three columns can sit like two. */
 app-home .content.has-iqamah-col {
+  --iqamah-boost: 18%;
+}
+
+/* Favorite masjid cards sit beside the prayer grid. Clock side still follows the setting. */
+app-home .content.has-favorites-col {
   --favorites-col: clamp(240px, 26%, 372px);
   --prayer-col: clamp(
     36%,
@@ -270,7 +275,7 @@ app-home .content.has-iqamah-col {
     minmax(220px, var(--favorites-col))
     minmax(0, 1fr);
 }
-app-home .content.panel-left.has-iqamah-col {
+app-home .content.panel-left.has-favorites-col {
   grid-template-columns:
     minmax(0, 1fr)
     minmax(0, var(--prayer-col))
@@ -292,10 +297,10 @@ app-home .content.panel-left .favoriteMosques {
   border-right: none;
   border-left: 6px solid var(--navy);
 }
-app-home .content.has-iqamah-col .panel {
+app-home .content.has-favorites-col .panel {
   order: 3;
 }
-app-home .content.panel-left.has-iqamah-col .panel {
+app-home .content.panel-left.has-favorites-col .panel {
   order: 0;
 }
 
@@ -307,6 +312,11 @@ app-home .grid {
   /* Navy seam on prayer side — separates grid from beige clock panel */
   border-right: 6px solid var(--navy);
   container-type: inline-size;
+}
+
+app-home .grid.grid--iqamah {
+  --cell-pad-x: 10px;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.14fr) minmax(0, 1.14fr);
 }
 
 app-home .favoriteMosques {
@@ -599,13 +609,13 @@ app-home .grid.grid--iqamah .timeStack > .time {
 }
 
 /* Favorite cards take a board column, so prayer digits scale to the remaining grid. */
-app-home .content.has-iqamah-col .grid .prayer {
+app-home .content.has-favorites-col .grid .prayer {
   font-size: calc(clamp(22px, 8.2cqi, 44px) * var(--scale-prayer-name, 1));
 }
-app-home .content.has-iqamah-col .grid .time {
+app-home .content.has-favorites-col .grid .time {
   font-size: calc(clamp(36px, 20cqi, 112px) * var(--scale-prayer-time, 1));
 }
-app-home .content.has-iqamah-col .grid .timeStack > .time {
+app-home .content.has-favorites-col .grid .timeStack > .time {
   font-size: calc(clamp(32px, 17cqi, 96px) * var(--scale-prayer-time, 1));
 }
 
@@ -1307,7 +1317,7 @@ app-home .icon {
   app-home .grid.grid--iqamah .prayer {
     font-size: calc(clamp(24px, 6.4cqi, 40px) * var(--scale-prayer-name, 1));
   }
-  app-home .content.has-iqamah-col .grid .prayer {
+  app-home .content.has-favorites-col .grid .prayer {
     font-size: calc(clamp(24px, 8.2cqi, 46px) * var(--scale-prayer-name, 1));
   }
   app-home .colLabel {
