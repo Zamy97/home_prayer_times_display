@@ -24,6 +24,7 @@ describe('MosqueIqamahService', () => {
     localStorage.removeItem('mosqueIqamah.v2');
     localStorage.removeItem('mosqueIqamah.v3');
     localStorage.removeItem('mosqueIqamah.v4');
+    localStorage.removeItem('mosqueIqamah.v5');
     localStorage.removeItem('mosqueList.v1');
     localStorage.removeItem('mosqueList.v2');
     localStorage.removeItem('mosqueList.v3');
@@ -41,6 +42,7 @@ describe('MosqueIqamahService', () => {
     localStorage.removeItem('mosqueIqamah.v2');
     localStorage.removeItem('mosqueIqamah.v3');
     localStorage.removeItem('mosqueIqamah.v4');
+    localStorage.removeItem('mosqueIqamah.v5');
     localStorage.removeItem('mosqueList.v1');
     localStorage.removeItem('mosqueList.v2');
     localStorage.removeItem('mosqueList.v3');
@@ -54,25 +56,20 @@ describe('MosqueIqamahService', () => {
     expect(service.formatIqamah(null)).toBeNull();
   });
 
-  it('uses sunset plus 10 minutes for Furqaan Maghrib when the sheet is blank', () => {
-    const sunset = new Date(2026, 9, 16, 18, 48, 0, 0).getTime();
-    expect(service.resolveMaghribIqamah('furqaan', null, sunset)).toEqual({
-      time: '6:58',
+  it('uses Maghrib plus 5 minutes for every masjid', () => {
+    const maghrib = new Date(2026, 9, 16, 18, 48, 0, 0).getTime();
+    expect(service.resolveMaghribIqamah('furqaan', null, maghrib)).toEqual({
+      time: '6:53',
       ampm: 'PM',
     });
-    expect(service.resolveMaghribIqamah('furqaan', undefined, sunset)).toEqual({
-      time: '6:58',
+    expect(service.resolveMaghribIqamah('iona', '19:00', maghrib)).toEqual({
+      time: '6:53',
       ampm: 'PM',
     });
-  });
-
-  it('keeps a posted Maghrib iqamah and does not invent one for other masjids', () => {
-    const sunset = new Date(2026, 9, 16, 18, 48, 0, 0).getTime();
-    expect(service.resolveMaghribIqamah('iona', '19:00', sunset)).toEqual({
+    expect(service.resolveMaghribIqamah('iona', '19:00', null)).toEqual({
       time: '7:00',
       ampm: 'PM',
     });
-    expect(service.resolveMaghribIqamah('iona', null, sunset)).toBeNull();
     expect(service.resolveMaghribIqamah('furqaan', null, null)).toBeNull();
   });
 
@@ -216,7 +213,7 @@ describe('MosqueIqamahService', () => {
     ]);
   });
 
-  it('uses AthanPlus Maghrib adhan plus 5 minutes even if stored iqamah is sunset', () => {
+  it('uses Maghrib adhan plus 5 minutes even if stored iqamah is sunset', () => {
     let result: unknown;
     service.loadToday('mii', '2026-10-16').subscribe((times) => {
       result = times;

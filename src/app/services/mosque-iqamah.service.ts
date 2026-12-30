@@ -50,10 +50,11 @@ type MosqueTimesResponse = {
   };
 };
 
-const TIMES_CACHE_KEY = 'mosqueIqamah.v4';
+const TIMES_CACHE_KEY = 'mosqueIqamah.v5';
 const TIMES_CACHE_KEY_V1 = 'mosqueIqamah.v1';
 const TIMES_CACHE_KEY_V2 = 'mosqueIqamah.v2';
 const TIMES_CACHE_KEY_V3 = 'mosqueIqamah.v3';
+const TIMES_CACHE_KEY_V4 = 'mosqueIqamah.v4';
 const LIST_CACHE_KEY = 'mosqueList.v4';
 const LIST_CACHE_KEY_V3 = 'mosqueList.v3';
 const FALLBACK_MOSQUES: MosqueOption[] = [
@@ -66,49 +67,8 @@ const FALLBACK_MOSQUES: MosqueOption[] = [
   { slug: 'mcm', name: 'MCM Masjid', city: 'Sterling Heights', state: 'MI', address: '38810 Ryan Rd' },
   { slug: 'amda', name: 'AMDA', city: 'Sterling Heights', state: 'MI', address: '44760 Ryan Rd' },
 ];
-/** Posted Furqaan Maghrib iqamah is “10 minutes after sunset”, not a clock time.
- *  AthanPlus monthly sheets print Sunset; iqamah is sunset + 5. */
-const MAGHRIB_IQAMAH_AFTER_SUNSET_MIN: Record<string, number> = {
-  furqaan: 10,
-  'darul-uloom': 5,
-  mii: 5,
-  taqwa: 5,
-  fath: 5,
-  mcm: 5,
-  amda: 5,
-  uthman: 5,
-  iagd: 5,
-  flint: 5,
-  kalamazoo: 5,
-  'taqwa-aa': 5,
-  lansing: 5,
-  icl: 5,
-  'wali-mahmoud': 5,
-  mca: 5,
-  'mas-tarbiyah': 5,
-  canton: 5,
-  'grand-blanc': 5,
-  'mcm-ica': 5,
-  ibrahim: 5,
-  mcws: 5,
-  'al-salaam': 5,
-  rayyan: 5,
-  'jamiah-troy': 5,
-  mmi: 5,
-  'gr-masjid': 5,
-  shelby: 5,
-  coldwater: 5,
-  albanian: 5,
-  'al-falah': 10,
-  saginaw: 5,
-  ucc: 10,
-  baic: 5,
-  'as-salaam': 10,
-  mccd: 10,
-  'sunnah-gr': 15,
-  'alnoor-melvindale': 10,
-  tcic: 5,
-};
+/** Maghrib iqamah is five minutes after Maghrib for every masjid. */
+const MAGHRIB_IQAMAH_AFTER_MIN = 5;
 /** Render free-tier cold start is often 30–50s; keep today’s cached times, never yesterday. */
 const FETCH_RETRY_COUNT = 4;
 
@@ -273,19 +233,17 @@ export class MosqueIqamahService {
   }
 
   /**
-   * Use the posted Maghrib iqamah when the mosque publishes one.
-   * Furqaan does not — their sheet is sunset + 10 minutes.
+   * Maghrib iqamah is five minutes after Maghrib for every masjid.
    */
   resolveMaghribIqamah(
-    slug: string | undefined,
+    _slug: string | undefined,
     posted?: string | null,
-    sunsetAtMs?: number | null
+    maghribAtMs?: number | null
   ): { time: string; ampm: string } | null {
-    const fromSheet = this.formatIqamah(posted);
-    if (fromSheet) return fromSheet;
-    const minutes = slug ? MAGHRIB_IQAMAH_AFTER_SUNSET_MIN[slug] : undefined;
-    if (minutes == null || sunsetAtMs == null || !Number.isFinite(sunsetAtMs)) return null;
-    return this.formatIqamahFromMs(sunsetAtMs + minutes * 60_000);
+    if (maghribAtMs != null && Number.isFinite(maghribAtMs)) {
+      return this.formatIqamahFromMs(maghribAtMs + MAGHRIB_IQAMAH_AFTER_MIN * 60_000);
+    }
+    return this.formatIqamah(posted);
   }
 
   private formatIqamahFromMs(ms: number): { time: string; ampm: string } | null {
@@ -486,12 +444,14 @@ export class MosqueIqamahService {
     return mapped;
   }
 
-  private maghribIqamah(source: string, pair?: TimePair): string | undefined {
-    const extra = MAGHRIB_IQAMAH_AFTER_SUNSET_MIN[source];
-    if (extra != null && pair?.adhan) {
-      return this.addMinutes(pair.adhan, extra);
+  private maghribIqamah(_source: string, pair?: TimePair): string | undefined {
+    if (pair?.adhan) {
+      return this.addMinutes(pair.adhan, MAGHRIB_IQAMAH_AFTER_MIN);
     }
-    return pair?.iqamah ?? undefined;
+    if (pair?.iqamah) {
+      return pair.iqamah;
+    }
+    return undefined;
   }
 
   private addMinutes(value: string, minutes: number): string | undefined {
@@ -603,7 +563,16 @@ export class MosqueIqamahService {
         }
       }
       const migrated: StoredDaysBySlug = { bySlug: {} };
-      const previousV3 = localStorage.getItem(TIMES_CACHE_KEY_V3);
+      const previousV4 = localStorage.getItem(TIMES_CACHE_KEY_V4);
+      if (previousV4) {
+        const parsed = JSON.parse(previousV4) as StoredDaysBySlug;
+        if (parsed?.bySlug && typeof parsed.bySlug === 'object') {
+          migrated.bySlug = parsed.bySlug;
+        }
+      }
+      const previousV3 = Object.keys(migrated.bySlug).length
+        ? null
+        : localStorage.getItem(TIMES_CACHE_KEY_V3);
       if (previousV3) {
         const parsed = JSON.parse(previousV3) as StoredDays;
         if (isMosqueSlug(parsed?.slug) && parsed.days && typeof parsed.days === 'object') {

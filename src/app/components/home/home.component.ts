@@ -838,7 +838,7 @@ export class HomeComponent implements OnInit {
       maghrib: this.mosqueIqamahService.resolveMaghribIqamah(
         times.slug,
         times.maghrib,
-        this.sunsetAtMs
+        this.prayerInstants.maghrib ?? this.sunsetAtMs
       ),
       isha: this.mosqueIqamahService.formatIqamah(times.isha),
     };
