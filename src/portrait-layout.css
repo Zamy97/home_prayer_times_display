@@ -153,9 +153,12 @@ app-home.layout-portrait .favoriteMosqueTime {
   font-size: calc(clamp(28px, 9vw, 46px) * var(--scale-iqamah-time, 1));
 }
 
-app-home.layout-portrait .favoriteMosquePrayer,
+app-home.layout-portrait .favoriteMosquePrayer {
+  font-size: calc(clamp(14px, 3.8vw, 20px) * var(--scale-prayer-label, 1));
+}
+
 app-home.layout-portrait .favoriteMosqueCountdown {
-  font-size: calc(clamp(14px, 3.8vw, 20px) * var(--scale-prayer-time, 1));
+  font-size: calc(clamp(14px, 3.8vw, 20px) * var(--scale-iqamah-time, 1));
 }
 
 app-home.layout-portrait .prayer {

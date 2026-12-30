@@ -400,7 +400,7 @@ app-home .favoriteMosqueTime {
 app-home .favoriteMosqueCountdown {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
-  font-size: calc(clamp(13px, min(5.8cqi, 13cqh), 28px) * var(--scale-prayer-time, 1));
+  font-size: calc(clamp(13px, min(5.8cqi, 13cqh), 28px) * var(--scale-iqamah-time, 1));
   justify-self: end;
 }
 
