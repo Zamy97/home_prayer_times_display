@@ -334,8 +334,8 @@ app-home .favoriteMosques {
 app-home .favoriteMosque {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: clamp(3px, 0.55vh, 7px);
+  justify-content: flex-start;
+  gap: clamp(4px, 0.6vh, 8px);
   flex: 1 1 0;
   min-height: 0;
   padding: clamp(7px, 0.9vh, 11px) clamp(10px, 0.9vw, 14px);
@@ -369,29 +369,17 @@ app-home .favoriteMosqueStar {
   font-size: clamp(16px, min(5.4cqi, 12cqh), 28px);
 }
 
-app-home .favoriteMosquePlace {
-  margin: 0;
-  font-size: clamp(12px, min(4.8cqi, 9cqh), 20px);
-  opacity: 0.78;
-}
-
 app-home .favoriteMosqueNext {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 2px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 8px;
+  row-gap: 1px;
+  margin-top: 0;
   padding: clamp(5px, 0.65vh, 8px) clamp(8px, 2.2cqi, 11px);
   border-radius: 10px;
   background: color-mix(in srgb, var(--clock-on-dark, #fff) 12%, transparent);
   font-weight: 700;
-}
-
-app-home .favoriteMosqueIqamah {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
 }
 
 app-home .favoriteMosquePrayer {
@@ -401,7 +389,8 @@ app-home .favoriteMosquePrayer {
 }
 
 app-home .favoriteMosqueTime {
-  font-size: calc(clamp(22px, min(14.4cqi, 24cqh), 54px) * var(--scale-prayer-time, 1));
+  grid-column: 1 / -1;
+  font-size: calc(clamp(26px, min(18.5cqi, 32cqh), 64px) * var(--scale-prayer-time, 1));
   font-weight: 800;
   line-height: 0.95;
   font-variant-numeric: tabular-nums;
@@ -412,7 +401,7 @@ app-home .favoriteMosqueCountdown {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
   font-size: calc(clamp(13px, min(5.8cqi, 13cqh), 28px) * var(--scale-prayer-time, 1));
-  padding-bottom: 2px;
+  justify-self: end;
 }
 
 app-home .cell {

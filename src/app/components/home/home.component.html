@@ -290,16 +290,11 @@
               <h2 class="favoriteMosqueName">{{ card.name }}</h2>
               <span class="favoriteMosqueStar" aria-hidden="true">★</span>
             </header>
-            @if (card.place) {
-              <p class="favoriteMosquePlace">{{ card.place }}</p>
-            }
             <div class="favoriteMosqueNext">
               @if (card.nextTime) {
-                <div class="favoriteMosqueIqamah">
-                  <span class="favoriteMosquePrayer">{{ card.nextLabel }}</span>
-                  <span class="favoriteMosqueTime">{{ card.nextTime }}</span>
-                </div>
+                <span class="favoriteMosquePrayer">{{ card.nextLabel }}</span>
                 <span class="favoriteMosqueCountdown">{{ card.countdown }}</span>
+                <span class="favoriteMosqueTime">{{ card.nextTime }}</span>
               } @else if (card.pending) {
                 <span class="favoriteMosquePrayer">Loading iqamah…</span>
               } @else {
