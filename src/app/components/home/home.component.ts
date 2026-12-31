@@ -344,6 +344,7 @@ export class HomeComponent implements OnInit {
   favoriteCards: Array<{
     slug: string;
     name: string;
+    nameChars: number;
     place: string;
     nextLabel: string;
     nextTime: string;
@@ -863,9 +864,11 @@ export class HomeComponent implements OnInit {
             )
           : '';
       const place = [mosque?.city, mosque?.state, miles].filter(Boolean).join(' · ');
+      const name = mosque?.name || times?.name || slug;
       return {
         slug,
-        name: mosque?.name || times?.name || slug,
+        name,
+        nameChars: favoriteMosqueNameChars(name),
         place,
         nextLabel: next ? prayerLabel(this.displayLanguage, next.key) : '',
         nextTime: next ? next.time : '',
@@ -1399,5 +1402,10 @@ export class HomeComponent implements OnInit {
       this.portraitLayout = this.portraitMediaQuery.matches;
     }
   }
+}
+
+/** Character count used to shrink long favorite-card names onto one line. */
+export function favoriteMosqueNameChars(name: string | null | undefined): number {
+  return Math.max((name ?? '').trim().length, 1);
 }
 

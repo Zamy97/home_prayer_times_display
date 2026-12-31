@@ -288,7 +288,10 @@
         @for (card of favoriteCards; track card.slug) {
           <article class="favoriteMosque">
             <header class="favoriteMosqueHead">
-              <h2 class="favoriteMosqueName">{{ card.name }}</h2>
+              <h2
+                class="favoriteMosqueName"
+                [style.--favorite-name-chars]="card.nameChars"
+              >{{ card.name }}</h2>
               <span class="favoriteMosqueStar" aria-hidden="true">★</span>
             </header>
             <div class="favoriteMosqueNext">

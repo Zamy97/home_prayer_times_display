@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { BehaviorSubject, of } from 'rxjs';
-import { HomeComponent } from './home.component';
+import { HomeComponent, favoriteMosqueNameChars } from './home.component';
 import { PrayerTimesService } from '../../services/prayer-times.service';
 import { SettingsService, PrayerSettings } from '../../services/settings.service';
 import { WeatherService } from '../../services/weather.service';
@@ -271,6 +271,9 @@ describe('HomeComponent', () => {
       (fixture.nativeElement as HTMLElement).querySelectorAll('.favoriteMosqueName')
     ).map((el) => el.textContent?.trim());
     expect(names.sort()).toEqual(['IONA Masjid', 'Madania Masjid']);
+    expect(component.favoriteCards.every((card) => card.nameChars === card.name.length)).toBeTrue();
+    expect(favoriteMosqueNameChars('Michigan Islamic Institute')).toBe(26);
+    expect(favoriteMosqueNameChars('IONA Masjid')).toBe(11);
     expect(
       (fixture.nativeElement as HTMLElement).querySelector('.favoriteMosqueTime')?.textContent?.trim()
     ).toBe('8:30PM');
