@@ -147,10 +147,7 @@ app-home.layout-portrait .favoriteMosque {
 
 app-home.layout-portrait .favoriteMosqueName {
   --favorite-name-base: clamp(19px, 6.2vw, 32px);
-  font-size: calc(
-    min(var(--favorite-name-base), max(12px, var(--favorite-name-fit))) *
-      var(--scale-prayer-name, 1)
-  );
+  --favorite-name-min: max(18px, calc(var(--favorite-name-base) * 0.72));
 }
 
 app-home.layout-portrait .favoriteMosqueTime {

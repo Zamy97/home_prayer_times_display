@@ -356,21 +356,22 @@ app-home .favoriteMosqueHead {
 app-home .favoriteMosqueName {
   --favorite-name-base: clamp(17px, min(11.2cqi, 18.5cqh), 40px);
   --favorite-name-fit: calc(
-    (100cqi - 36px) / (max(var(--favorite-name-chars, 12), 1) * 0.58)
+    (100cqi - 36px) / (max(var(--favorite-name-chars, 12), 1) * 0.5)
   );
+  --favorite-name-min: max(20px, calc(var(--favorite-name-base) * 0.72));
   margin: 0;
   min-width: 0;
   min-height: calc(var(--favorite-name-base) * 1.08);
   display: flex;
   align-items: center;
   font-size: calc(
-    min(var(--favorite-name-base), max(12px, var(--favorite-name-fit))) *
+    min(var(--favorite-name-base), max(var(--favorite-name-min), var(--favorite-name-fit))) *
       var(--scale-prayer-name, 1)
   );
   font-weight: 800;
-  line-height: 1.08;
+  line-height: 1.05;
   white-space: normal;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   text-wrap: balance;
 }
 
@@ -444,10 +445,7 @@ app-home .favoriteMosqueCountdown {
 
   app-home:not(.layout-portrait) .favoriteMosqueName {
     --favorite-name-base: clamp(15px, min(11.2cqi, 18.5cqh), 40px);
-    font-size: calc(
-      min(var(--favorite-name-base), max(11px, var(--favorite-name-fit))) *
-        var(--scale-prayer-name, 1)
-    );
+    --favorite-name-min: max(14px, calc(var(--favorite-name-base) * 0.72));
   }
 
   app-home:not(.layout-portrait) .favoriteMosqueTime {
