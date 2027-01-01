@@ -170,7 +170,7 @@
           <div class="prayerPairBand" aria-hidden="true"></div>
           <span class="prayerPairAfter">{{ labels.fajr }}</span>
         } @else {
-          {{ labels.fajr }}
+          <span class="prayerLabel">{{ labels.fajr }}</span>
         }
       </div>
       <div class="cell dark" [class.is-next]="nextPrayerKey === 'fajr'" [class.is-now]="announcingPrayer === 'fajr'">
@@ -200,7 +200,7 @@
         </div>
       }
       <!-- Row 2 (DHUHR) -->
-      <div class="cell dark prayer" [class.is-next]="nextPrayerKey === 'dhuhr'" [class.is-now]="announcingPrayer === 'dhuhr'">{{ labels.dhuhr }}</div>
+      <div class="cell dark prayer" [class.is-next]="nextPrayerKey === 'dhuhr'" [class.is-now]="announcingPrayer === 'dhuhr'"><span class="prayerLabel">{{ labels.dhuhr }}</span></div>
       <div class="cell dark" [class.is-next]="nextPrayerKey === 'dhuhr'" [class.is-now]="announcingPrayer === 'dhuhr'">
         <div class="time">
           <span class="timeCluster"
@@ -218,7 +218,7 @@
         </div>
       }
       <!-- Row 3 (ASR) -->
-      <div class="cell dark prayer" [class.is-next]="nextPrayerKey === 'asr'" [class.is-now]="announcingPrayer === 'asr'">{{ labels.asr }}</div>
+      <div class="cell dark prayer" [class.is-next]="nextPrayerKey === 'asr'" [class.is-now]="announcingPrayer === 'asr'"><span class="prayerLabel">{{ labels.asr }}</span></div>
       <div class="cell dark" [class.is-next]="nextPrayerKey === 'asr'" [class.is-now]="announcingPrayer === 'asr'">
         <div class="time">
           <span class="timeCluster"
@@ -236,7 +236,7 @@
         </div>
       }
       <!-- Row 4 (MAGHRIB) -->
-      <div class="cell dark prayer" [class.is-next]="nextPrayerKey === 'maghrib'" [class.is-now]="announcingPrayer === 'maghrib'">{{ labels.maghrib }}</div>
+      <div class="cell dark prayer" [class.is-next]="nextPrayerKey === 'maghrib'" [class.is-now]="announcingPrayer === 'maghrib'"><span class="prayerLabel">{{ labels.maghrib }}</span></div>
       <div class="cell dark" [class.is-next]="nextPrayerKey === 'maghrib'" [class.is-now]="announcingPrayer === 'maghrib'">
         <div class="time">
           <span class="timeCluster"
@@ -259,7 +259,7 @@
         [class.is-next]="nextPrayerKey === 'isha'"
         [class.is-now]="announcingPrayer === 'isha'"
       >
-        {{ labels.isha }}
+        <span class="prayerLabel">{{ labels.isha }}</span>
       </div>
       <div class="cell dark row-last" [class.is-next]="nextPrayerKey === 'isha'" [class.is-now]="announcingPrayer === 'isha'">
         <div class="time">

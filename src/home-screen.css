@@ -226,7 +226,7 @@ app-home .content {
   display: grid;
   /* Prayer share starts ~39%; --prayer-shift slides it toward the clock. */
   --prayer-col: clamp(
-    16%,
+    32%,
     calc(var(--prayer-share) + var(--iqamah-boost) + var(--prayer-shift) - var(--night-clock-boost)),
     86%
   );
@@ -306,7 +306,10 @@ app-home .content.panel-left.has-favorites-col .panel {
 
 app-home .grid {
   display: grid;
-  grid-template-columns: 0.82fr 2.32fr;
+  /* Keep MAGHRIB readable, and keep the time column from collapsing under it. */
+  grid-template-columns:
+    minmax(min(15.25rem, 42%), 0.82fr)
+    minmax(min(9rem, 58%), 2.32fr);
   grid-template-rows: repeat(5, 1fr);
   border-left: none;
   /* Navy seam on prayer side — separates grid from beige clock panel */
@@ -513,6 +516,14 @@ app-home .prayer {
   letter-spacing: 0.02em;
   font-size: calc(44px * var(--scale-prayer-name, 1));
   text-transform: uppercase;
+  container-type: inline-size;
+}
+
+app-home .content:not(.has-favorites-col):not(.has-iqamah-col) .prayerLabel,
+app-home .content:not(.has-favorites-col):not(.has-iqamah-col) .prayerPairAfter {
+  font-size: min(1em, calc(100cqi / 4.4));
+  line-height: 1;
+  white-space: nowrap;
 }
 
 app-home .timeStack {
@@ -639,7 +650,7 @@ app-home .time {
   /* Fit the cell so a missing iqamah column cannot clip the hour digits. */
   font-size: min(
     calc(128px * var(--scale-prayer-time, 1)),
-    calc(100cqi / 3.5)
+    calc(100cqi / 3.35)
   );
   line-height: 0.95;
   letter-spacing: 0;
@@ -671,7 +682,7 @@ app-home .grid.grid--iqamah .colLabel {
 app-home .grid.grid--iqamah .time {
   font-size: min(
     calc(clamp(32px, 26cqi, 88px) * var(--scale-prayer-time, 1)),
-    calc(100cqi / 3.5)
+    calc(100cqi / 3.35)
   );
 }
 
@@ -689,7 +700,7 @@ app-home .content.has-favorites-col .grid .prayer {
 app-home .content.has-favorites-col .grid .time {
   font-size: min(
     calc(clamp(36px, 20cqi, 112px) * var(--scale-prayer-time, 1)),
-    calc(100cqi / 3.5)
+    calc(100cqi / 3.35)
   );
 }
 app-home .content.has-favorites-col .grid .timeStack > .time {
@@ -1393,6 +1404,10 @@ app-home .icon {
   }
   app-home .prayer {
     font-size: calc(48px * var(--scale-prayer-name, 1));
+  }
+  app-home .content:not(.has-favorites-col):not(.has-iqamah-col) .prayerLabel,
+  app-home .content:not(.has-favorites-col):not(.has-iqamah-col) .prayerPairAfter {
+    font-size: min(1em, calc(100cqi / 4.4));
   }
   app-home .grid.grid--iqamah .prayer {
     font-size: calc(clamp(24px, 6.4cqi, 40px) * var(--scale-prayer-name, 1));
