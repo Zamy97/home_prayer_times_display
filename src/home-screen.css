@@ -636,7 +636,11 @@ app-home .timeCluster .ampm {
 
 app-home .time {
   font-family: var(--font-num);
-  font-size: calc(128px * var(--scale-prayer-time, 1));
+  /* Fit the cell so a missing iqamah column cannot clip the hour digits. */
+  font-size: min(
+    calc(128px * var(--scale-prayer-time, 1)),
+    calc(100cqi / 3.5)
+  );
   line-height: 0.95;
   letter-spacing: 0;
   font-variant-numeric: tabular-nums lining-nums;
@@ -646,7 +650,10 @@ app-home .time {
 
 /* Fajr row: slightly smaller so digits fit below the STARTS / IQAMAH band. */
 app-home .timeStack > .time {
-  font-size: calc(108px * var(--scale-prayer-time, 1));
+  font-size: min(
+    calc(108px * var(--scale-prayer-time, 1)),
+    calc(100cqi / 2.95)
+  );
 }
 
 app-home .grid.grid--iqamah .prayer {
@@ -662,11 +669,17 @@ app-home .grid.grid--iqamah .colLabel {
 }
 
 app-home .grid.grid--iqamah .time {
-  font-size: calc(clamp(32px, 26cqi, 88px) * var(--scale-prayer-time, 1));
+  font-size: min(
+    calc(clamp(32px, 26cqi, 88px) * var(--scale-prayer-time, 1)),
+    calc(100cqi / 3.5)
+  );
 }
 
 app-home .grid.grid--iqamah .timeStack > .time {
-  font-size: calc(clamp(28px, 22cqi, 76px) * var(--scale-prayer-time, 1));
+  font-size: min(
+    calc(clamp(28px, 22cqi, 76px) * var(--scale-prayer-time, 1)),
+    calc(100cqi / 2.95)
+  );
 }
 
 /* Favorite cards take a board column, so prayer digits scale to the remaining grid. */
@@ -674,10 +687,16 @@ app-home .content.has-favorites-col .grid .prayer {
   font-size: calc(clamp(22px, 8.2cqi, 44px) * var(--scale-prayer-name, 1));
 }
 app-home .content.has-favorites-col .grid .time {
-  font-size: calc(clamp(36px, 20cqi, 112px) * var(--scale-prayer-time, 1));
+  font-size: min(
+    calc(clamp(36px, 20cqi, 112px) * var(--scale-prayer-time, 1)),
+    calc(100cqi / 3.5)
+  );
 }
 app-home .content.has-favorites-col .grid .timeStack > .time {
-  font-size: calc(clamp(32px, 17cqi, 96px) * var(--scale-prayer-time, 1));
+  font-size: min(
+    calc(clamp(32px, 17cqi, 96px) * var(--scale-prayer-time, 1)),
+    calc(100cqi / 2.95)
+  );
 }
 
 /* Chosen color applies to every time numeral, not just the big clock. */
