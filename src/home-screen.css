@@ -318,8 +318,17 @@ app-home .grid {
 }
 
 app-home .grid.grid--iqamah {
-  --cell-pad-x: 10px;
   grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.14fr) minmax(0, 1.14fr);
+}
+
+app-home:not(.layout-portrait) .grid.grid--iqamah {
+  --cell-pad-x: max(4px, calc(10px - (max(var(--scale-prayer-time, 1), 1) - 1) * 6px));
+  --pair-band-padding-y: max(2px, calc(10px - (max(var(--scale-prayer-time, 1), 1) - 1) * 6px));
+  /* Keep the saved clock share. Larger times use the name column's spare width. */
+  grid-template-columns:
+    minmax(7.6rem, calc(24% - (max(var(--scale-prayer-time, 1), 1) - 1) * 7%))
+    minmax(0, 1fr)
+    minmax(0, 1fr);
 }
 
 app-home .favoriteMosques {
@@ -489,6 +498,12 @@ app-home .grid.grid--iqamah > .cell:nth-child(3n) {
 app-home .cell:has(> .time),
 app-home .cell:has(> .timeStack) {
   container-type: inline-size;
+}
+
+/* Size queries let the prayer-time slider grow until the digits fill the cell. */
+app-home:not(.layout-portrait) .grid.grid--iqamah > .cell:has(> .time),
+app-home:not(.layout-portrait) .grid.grid--iqamah .timeStack > .time {
+  container-type: size;
 }
 
 app-home .grid.grid--iqamah > .cell.is-next:nth-child(2n) {
@@ -670,6 +685,11 @@ app-home .timeStack > .time {
 app-home .grid.grid--iqamah .prayer {
   font-size: calc(clamp(22px, 6.4cqi, 40px) * var(--scale-prayer-name, 1));
 }
+app-home .grid.grid--iqamah .prayerLabel,
+app-home .grid.grid--iqamah .prayerPairAfter {
+  font-size: min(1em, calc(100cqi / 4.8));
+  white-space: nowrap;
+}
 
 app-home .grid.grid--iqamah .colLabel {
   letter-spacing: 0.08em;
@@ -679,18 +699,34 @@ app-home .grid.grid--iqamah .colLabel {
   font-size: calc(clamp(13px, 7cqi, 22px) * var(--scale-prayer-label, 1));
 }
 
-app-home .grid.grid--iqamah .time {
+app-home:not(.layout-portrait) .grid.grid--iqamah .startsBand .colLabel {
   font-size: min(
-    calc(clamp(32px, 26cqi, 88px) * var(--scale-prayer-time, 1)),
-    calc(100cqi / 3.35)
+    calc(clamp(13px, 7cqi, 22px) * var(--scale-prayer-label, 1)),
+    max(
+      11px,
+      calc(22px * var(--scale-prayer-label, 1) / max(var(--scale-prayer-time, 1), 1))
+    )
   );
 }
 
-app-home .grid.grid--iqamah .timeStack > .time {
+/* Slider sets the size. Width and row height only stop digits from clipping. */
+app-home:not(.layout-portrait) .grid.grid--iqamah .time {
+  font-size: min(
+    calc(clamp(32px, 26cqi, 88px) * var(--scale-prayer-time, 1)),
+    calc(100cqi / 3.4),
+    94cqh
+  );
+}
+
+app-home:not(.layout-portrait) .grid.grid--iqamah .timeStack > .time {
   font-size: min(
     calc(clamp(28px, 22cqi, 76px) * var(--scale-prayer-time, 1)),
-    calc(100cqi / 2.95)
+    calc(100cqi / 3.05)
   );
+}
+
+app-home:not(.layout-portrait) .grid.grid--iqamah .timeStack > .time .timeCluster {
+  font-size: min(1em, 94cqh);
 }
 
 /* Favorite cards take a board column, so prayer digits scale to the remaining grid. */
